@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Download, Bookmark, Heart, User } from '@lucide/svelte';
+	import { Download, Bookmark, Heart } from '@lucide/svelte';
 	import { cn } from '$lib/utils';
 
 	const navItems = [
@@ -20,7 +20,7 @@
 		<div class="sticky top-16 p-6">
 			<h2 class="mb-4 text-lg font-semibold">Account</h2>
 			<nav class="space-y-1">
-				{#each navItems as item}
+				{#each navItems as item (item.href)}
 					<a
 						href={item.href}
 						class={cn(

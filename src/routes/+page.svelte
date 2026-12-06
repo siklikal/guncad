@@ -1,16 +1,11 @@
 <script lang="ts">
-	import { user, auth, loading } from '$lib/stores/auth';
-	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import type { PageData } from './$types';
 	import { readyToPrint } from '$lib/data/readyToPrint';
 	import ModelSection from '$lib/components/ModelSection.svelte';
 	import { fetchHomepageData } from '$lib/api/homepage';
 	import Fa from 'svelte-fa';
 	import { faChevronRight, faGem, faStar, faFire } from '@fortawesome/free-solid-svg-icons';
 	import ModelsSkeleton from '$lib/components/skeletons/ModelsSkeleton.svelte';
-
-	let { data }: { data: PageData } = $props();
 
 	// Homepage data - start fetching immediately with pending promises to show skeletons
 	let pageData = $state<any>({
@@ -34,13 +29,6 @@
 
 	// Note: Authentication is now handled server-side in hooks.server.ts
 	// This prevents the flash of content before redirect that occurred with client-side checks
-
-	async function handleLogout() {
-		const { error } = await auth.signOut();
-		if (!error) {
-			goto('/login');
-		}
-	}
 </script>
 
 <div>
@@ -287,7 +275,7 @@
 		<div
 			class="responsive-grid-5 grid hidden grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
 		>
-			{#each readyToPrint as item}
+			{#each readyToPrint as item, i (i)}
 				<a href="/" class="group">
 					<div class="flex flex-col gap-4 rounded-lg bg-black p-4">
 						<div

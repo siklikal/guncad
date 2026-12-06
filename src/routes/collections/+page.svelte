@@ -33,13 +33,13 @@
 		<div
 			class="responsive-grid-5 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
 		>
-			{#each collections as collection}
+			{#each collections as collection, i (i)}
 				<a href="/collections/{collection.title.toLowerCase().replace(/\s+/g, '-')}" class="group">
 					<div class="rounded-lg">
 						<div
 							class="grid grid-cols-2 grid-rows-2 gap-0.5 rounded-tl-lg rounded-tr-lg bg-neutral-400 p-0.5"
 						>
-							{#each collection.fetchedImages.slice(0, 4) as image, idx}
+							{#each collection.fetchedImages.slice(0, 4) as image, idx (idx)}
 								<div
 									class="bg-cover bg-center {idx === 0
 										? 'rounded-tl-lg'

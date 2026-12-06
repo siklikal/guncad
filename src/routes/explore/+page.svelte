@@ -9,34 +9,6 @@
 
 	let { data }: { data: PageData } = $props();
 
-	interface Release {
-		id: string;
-		name: string;
-		description: string;
-		released: string;
-		thumbnail: string;
-		thumbnail_manager?: {
-			small: string;
-			large: string;
-		};
-		odysee_views?: number;
-		odysee_likes?: number;
-		channel?: {
-			name: string;
-			thumbnail_manager?: {
-				small: string;
-				large: string;
-			};
-		};
-	}
-
-	interface ReleasesResponse {
-		count: number;
-		next: string | null;
-		previous: string | null;
-		results: Release[];
-	}
-
 	interface Project {
 		id: string;
 		title: string;
@@ -380,17 +352,18 @@
 
 	function updateFilters() {
 		// Update URL and let afterNavigate apply the new route state.
-		const params = new URLSearchParams();
+		// Plain object, not a mutated URLSearchParams: this is a one-off query string, not reactive state.
+		const query: Record<string, string> = {};
 		if (currentSearchQuery) {
-			params.set('search', currentSearchQuery);
+			query.search = currentSearchQuery;
 		}
 		if (selectedSort && selectedSort !== 'newest') {
-			params.set('sort', selectedSort);
+			query.sort = selectedSort;
 		}
 		if (selectedTime && selectedTime !== 'alltime') {
-			params.set('time', selectedTime);
+			query.time = selectedTime;
 		}
-		goto(`/explore?${params.toString()}`, {
+		goto(`/explore?${new URLSearchParams(query).toString()}`, {
 			replaceState: true,
 			keepFocus: true,
 			noScroll: true
@@ -427,7 +400,7 @@
 					bind:value={selectedSort}
 					onchange={updateFilters}
 				>
-					{#each sortOptions as option}
+					{#each sortOptions as option (option.value)}
 						<option value={option.value}>{option.label}</option>
 					{/each}
 				</select>
@@ -436,7 +409,7 @@
 					bind:value={selectedTime}
 					onchange={updateFilters}
 				>
-					{#each timeOptions as option}
+					{#each timeOptions as option (option.value)}
 						<option value={option.value}>{option.label}</option>
 					{/each}
 				</select>
@@ -458,7 +431,7 @@
 					bind:value={selectedSort}
 					onchange={updateFilters}
 				>
-					{#each sortOptions as option}
+					{#each sortOptions as option (option.value)}
 						<option value={option.value}>{option.label}</option>
 					{/each}
 				</select>
@@ -467,7 +440,7 @@
 					bind:value={selectedTime}
 					onchange={updateFilters}
 				>
-					{#each timeOptions as option}
+					{#each timeOptions as option (option.value)}
 						<option value={option.value}>{option.label}</option>
 					{/each}
 				</select>
@@ -490,7 +463,7 @@
 		<div
 			class="responsive-grid-5 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
 		>
-			{#each projects as project}
+			{#each projects as project, i (i)}
 				<div class="animate-in fade-in" style="animation-duration: 400ms;">
 					<ModelCard
 						title={project.title}

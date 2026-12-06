@@ -206,7 +206,7 @@ export const POST: RequestHandler = async ({ request }) => {
 					'Content-Length': fileStats.size.toString()
 				}
 			});
-		} catch (err) {
+		} catch {
 			console.error('File not found at path:', filePath);
 			console.error('Full LBRY result:', result);
 			throw new Error(`File not found at expected path: ${filePath}`);

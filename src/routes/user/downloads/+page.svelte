@@ -176,7 +176,7 @@
 					</tr>
 				</thead>
 				<tbody class="divide-y divide-neutral-700">
-					{#each purchases as purchase}
+					{#each purchases as purchase, i (i)}
 						<tr class="bg-neutral-800/30 hover:bg-neutral-800/50">
 							<td class="px-6 py-4">
 								<a
@@ -209,18 +209,16 @@
 									onclick={() => handleDownload(purchase.model_id, purchase.model_title)}
 									disabled={downloadingModel === purchase.model_id}
 								>
-									{#snippet children()}
-										<span class="inline-block w-4">
-											{#if downloadingModel === purchase.model_id}
-												<div
-													class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
-												></div>
-											{:else}
-												<Fa icon={faDownload} class="text-sm" />
-											{/if}
-										</span>
-										Download
-									{/snippet}
+									<span class="inline-block w-4">
+										{#if downloadingModel === purchase.model_id}
+											<div
+												class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+											></div>
+										{:else}
+											<Fa icon={faDownload} class="text-sm" />
+										{/if}
+									</span>
+									Download
 								</Button>
 							</td>
 						</tr>
@@ -231,7 +229,7 @@
 
 		<!-- Mobile Card View -->
 		<div class="space-y-4 lg:hidden">
-			{#each purchases as purchase}
+			{#each purchases as purchase, i (i)}
 				<div class="rounded-lg border border-neutral-700 bg-neutral-800/30 p-4">
 					<a href="/details/{purchase.model_id}" class="mb-4 block">
 						<div
@@ -256,18 +254,16 @@
 						onclick={() => handleDownload(purchase.model_id, purchase.model_title)}
 						disabled={downloadingModel === purchase.model_id}
 					>
-						{#snippet children()}
-							<span class="inline-block w-4">
-								{#if downloadingModel === purchase.model_id}
-									<div
-										class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
-									></div>
-								{:else}
-									<Fa icon={faDownload} class="text-sm" />
-								{/if}
-							</span>
-							Download
-						{/snippet}
+						<span class="inline-block w-4">
+							{#if downloadingModel === purchase.model_id}
+								<div
+									class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+								></div>
+							{:else}
+								<Fa icon={faDownload} class="text-sm" />
+							{/if}
+						</span>
+						Download
 					</Button>
 				</div>
 			{/each}

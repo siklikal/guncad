@@ -111,7 +111,7 @@
 					</tr>
 				</thead>
 				<tbody class="divide-y divide-neutral-700">
-					{#each bookmarks as bookmark}
+					{#each bookmarks as bookmark, i (i)}
 						<tr class="bg-neutral-800/30 hover:bg-neutral-800/50">
 							<td class="px-6 py-4">
 								<a
@@ -140,18 +140,16 @@
 									onclick={() => removeBookmark(bookmark.model_id)}
 									disabled={removingBookmark === bookmark.model_id}
 								>
-									{#snippet children()}
-										<span class="inline-block w-4">
-											{#if removingBookmark === bookmark.model_id}
-												<div
-													class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
-												></div>
-											{:else}
-												<Fa icon={faTrash} class="text-sm" />
-											{/if}
-										</span>
-										Remove
-									{/snippet}
+									<span class="inline-block w-4">
+										{#if removingBookmark === bookmark.model_id}
+											<div
+												class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+											></div>
+										{:else}
+											<Fa icon={faTrash} class="text-sm" />
+										{/if}
+									</span>
+									Remove
 								</Button>
 							</td>
 						</tr>
@@ -162,7 +160,7 @@
 
 		<!-- Mobile Card View -->
 		<div class="space-y-4 lg:hidden">
-			{#each bookmarks as bookmark}
+			{#each bookmarks as bookmark, i (i)}
 				<div class="rounded-lg border border-neutral-700 bg-neutral-800/30 p-4">
 					<a href="/details/{bookmark.model_id}" class="block">
 						<div
@@ -183,18 +181,16 @@
 						onclick={() => removeBookmark(bookmark.model_id)}
 						disabled={removingBookmark === bookmark.model_id}
 					>
-						{#snippet children()}
-							<span class="inline-block w-4">
-								{#if removingBookmark === bookmark.model_id}
-									<div
-										class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
-									></div>
-								{:else}
-									<Fa icon={faTrash} class="text-sm" />
-								{/if}
-							</span>
-							Remove Bookmark
-						{/snippet}
+						<span class="inline-block w-4">
+							{#if removingBookmark === bookmark.model_id}
+								<div
+									class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+								></div>
+							{:else}
+								<Fa icon={faTrash} class="text-sm" />
+							{/if}
+						</span>
+						Remove Bookmark
 					</Button>
 				</div>
 			{/each}

@@ -1,9 +1,4 @@
 <script lang="ts">
-	import { page } from '$app/state';
-
-	// Get the slug from the URL (reactive)
-	const slug = $derived(page.params.slug);
-
 	// Dummy blog post data (you can edit this)
 	const post = {
 		title: 'FreeCAD 1.0: Complete Beginner Workflow for Firearm CAD Projects',
@@ -122,7 +117,7 @@
 
 		<!-- Tags -->
 		<div class="flex flex-wrap gap-2">
-			{#each post.tags as tag}
+			{#each post.tags as tag (tag)}
 				<span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
 					{tag}
 				</span>

@@ -1,7 +1,7 @@
 <div
 	class="responsive-grid-5 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
 >
-	{#each Array(5) as _}
+	{#each Array(5), i (i)}
 		<div class="animate-pulse rounded-lg">
 			<div class="w-full rounded-lg bg-neutral-800" style="aspect-ratio: 14 / 9;"></div>
 			<div class="pt-2 pb-2">

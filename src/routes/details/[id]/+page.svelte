@@ -14,7 +14,6 @@
 		faFile
 	} from '@fortawesome/free-solid-svg-icons';
 	import { goto } from '$app/navigation';
-	import { getTagColorClass } from '$lib/utils/tagColors';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import PurchaseModal from '$lib/components/PurchaseModal.svelte';
 	import { toast } from 'svelte-sonner';
@@ -27,7 +26,6 @@
 	let { data }: { data: PageData } = $props();
 
 	let downloading = $state(false);
-	let debugDownloading = $state(false);
 	let downloadError = $state('');
 	let showPurchaseModal = $state(false);
 	let showSecurityBlockedModal = $state(false);
@@ -36,7 +34,6 @@
 	let isBookmarked = $state(false);
 	let bookmarkLoading = $state(false);
 	let project = $state<any>(null);
-	let hasPurchased = $state(false);
 	let isLiked = $state(false);
 	let likeLoading = $state(false);
 	let statsLoaded = $state(false);
@@ -71,9 +68,8 @@
 
 	// Unwrap streaming promises when they resolve
 	$effect(() => {
-		Promise.all([data.project, data.hasPurchased]).then(([p, purchased]) => {
+		Promise.all([data.project, data.hasPurchased]).then(([p]) => {
 			project = p;
-			hasPurchased = purchased;
 			if (p) {
 				fetchProjectStats();
 				trackView();
@@ -445,7 +441,6 @@
 	// Handle successful payment - auto-start download
 	async function handlePurchaseSuccess() {
 		showPurchaseModal = false;
-		hasPurchased = true;
 
 		// Start download immediately (no setTimeout — browser blocks programmatic
 		// downloads that aren't in a user gesture context)
@@ -455,19 +450,6 @@
 			await performDownload();
 		} catch (error) {
 			downloadError = error instanceof Error ? error.message : 'Failed to start download';
-		}
-	}
-
-	// Handle debug download button (separate from buy button)
-	async function handleDebugDownload() {
-		if (!project || debugDownloading) return;
-		debugDownloading = true;
-		downloadError = '';
-
-		try {
-			await performDownload();
-		} finally {
-			debugDownloading = false;
 		}
 	}
 
@@ -508,7 +490,7 @@
 				<div
 					class="grid w-full grid-cols-3 overflow-hidden rounded-lg border border-neutral-700 2xl:flex 2xl:w-auto"
 				>
-					{#each Array(6) as _}
+					{#each Array(6), i (i)}
 						<div
 							class="flex flex-1 items-center justify-center gap-2 border-r border-neutral-700 bg-neutral-800 p-2 last:border-r-0"
 						>
@@ -672,38 +654,32 @@
 
 					<div class="grid w-full grid-cols-2 gap-2 xl:flex xl:w-auto">
 						<Button size="lg" class="flex-1" onclick={handleCopyUrl}>
-							{#snippet children()}
-								<Fa icon={faCopy} class="text-sm" />
-								Copy Link
-							{/snippet}
+							<Fa icon={faCopy} class="text-sm" />
+							Copy Link
 						</Button>
 						<Button size="lg" class="flex-1" onclick={toggleBookmark} disabled={bookmarkLoading}>
-							{#snippet children()}
-								<span class="inline-block w-4">
-									{#if bookmarkLoading}
-										<div
-											class="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"
-										></div>
-									{:else}
-										<Fa icon={faBookmark} class="text-sm {isBookmarked ? 'text-red-500' : ''}" />
-									{/if}
-								</span>
-								<TextMorph text={isBookmarked ? 'Bookmarked' : 'Bookmark'} />
-							{/snippet}
+							<span class="inline-block w-4">
+								{#if bookmarkLoading}
+									<div
+										class="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"
+									></div>
+								{:else}
+									<Fa icon={faBookmark} class="text-sm {isBookmarked ? 'text-red-500' : ''}" />
+								{/if}
+							</span>
+							<TextMorph text={isBookmarked ? 'Bookmarked' : 'Bookmark'} />
 						</Button>
 						<Button size="lg" class="flex-1" onclick={toggleLike} disabled={likeLoading}>
-							{#snippet children()}
-								<span class="inline-block w-4">
-									{#if likeLoading}
-										<div
-											class="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"
-										></div>
-									{:else}
-										<Fa icon={faHeart} class="text-sm {isLiked ? 'text-red-500' : ''}" />
-									{/if}
-								</span>
-								<TextMorph text={isLiked ? 'Liked' : 'Like'} />
-							{/snippet}
+							<span class="inline-block w-4">
+								{#if likeLoading}
+									<div
+										class="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"
+									></div>
+								{:else}
+									<Fa icon={faHeart} class="text-sm {isLiked ? 'text-red-500' : ''}" />
+								{/if}
+							</span>
+							<TextMorph text={isLiked ? 'Liked' : 'Like'} />
 						</Button>
 
 						<Button
@@ -712,36 +688,15 @@
 							onclick={handleDownload}
 							disabled={downloading || geoChecking}
 						>
-							{#snippet children()}
-								<span class="inline-block w-4">
-									{#if downloading || geoChecking}
-										<div class="spinner"></div>
-									{:else}
-										<Fa icon={faDownload} class="text-sm" />
-									{/if}
-								</span>
-								<TextMorph text={downloading ? 'Downloading...' : 'Download'} />
-							{/snippet}
+							<span class="inline-block w-4">
+								{#if downloading || geoChecking}
+									<div class="spinner"></div>
+								{:else}
+									<Fa icon={faDownload} class="text-sm" />
+								{/if}
+							</span>
+							<TextMorph text={downloading ? 'Downloading...' : 'Download'} />
 						</Button>
-
-						<!-- Debug download button -->
-						<!-- <Button
-							size="lg"
-							class="hidden flex-1 md:flex xl:flex-none"
-							onclick={handleDebugDownload}
-							disabled={debugDownloading}
-						>
-							{#snippet children()}
-								<span class="inline-block w-4">
-									{#if debugDownloading}
-										<div class="spinner"></div>
-									{:else}
-										<Fa icon={faDownload} class="text-sm" />
-									{/if}
-								</span>
-								Debug DL
-							{/snippet}
-						</Button> -->
 					</div>
 
 					<div class="flex hidden flex-col items-center justify-between gap-5 2xl:flex-row">
@@ -810,10 +765,8 @@
 
 						<div class="grid w-full grid-cols-2 gap-2 xl:flex xl:w-auto">
 							<Button size="lg" class="flex-1 xl:flex-none" onclick={handleCopyUrl}>
-								{#snippet children()}
-									<Fa icon={faCopy} class="text-sm" />
-									Copy Link
-								{/snippet}
+								<Fa icon={faCopy} class="text-sm" />
+								Copy Link
 							</Button>
 							<Button
 								size="lg"
@@ -821,18 +774,16 @@
 								onclick={toggleBookmark}
 								disabled={bookmarkLoading}
 							>
-								{#snippet children()}
-									<span class="inline-block w-4">
-										{#if bookmarkLoading}
-											<div
-												class="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"
-											></div>
-										{:else}
-											<Fa icon={faBookmark} class="text-sm {isBookmarked ? 'text-red-500' : ''}" />
-										{/if}
-									</span>
-									<TextMorph text={isBookmarked ? 'Bookmarked' : 'Bookmark'} />
-								{/snippet}
+								<span class="inline-block w-4">
+									{#if bookmarkLoading}
+										<div
+											class="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"
+										></div>
+									{:else}
+										<Fa icon={faBookmark} class="text-sm {isBookmarked ? 'text-red-500' : ''}" />
+									{/if}
+								</span>
+								<TextMorph text={isBookmarked ? 'Bookmarked' : 'Bookmark'} />
 							</Button>
 							<Button
 								size="lg"
@@ -840,18 +791,16 @@
 								onclick={toggleLike}
 								disabled={likeLoading}
 							>
-								{#snippet children()}
-									<span class="inline-block w-4">
-										{#if likeLoading}
-											<div
-												class="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"
-											></div>
-										{:else}
-											<Fa icon={faHeart} class="text-sm {isLiked ? 'text-red-500' : ''}" />
-										{/if}
-									</span>
-									<TextMorph text={isLiked ? 'Liked' : 'Like'} />
-								{/snippet}
+								<span class="inline-block w-4">
+									{#if likeLoading}
+										<div
+											class="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"
+										></div>
+									{:else}
+										<Fa icon={faHeart} class="text-sm {isLiked ? 'text-red-500' : ''}" />
+									{/if}
+								</span>
+								<TextMorph text={isLiked ? 'Liked' : 'Like'} />
 							</Button>
 
 							<Button
@@ -860,36 +809,15 @@
 								onclick={handleDownload}
 								disabled={downloading || geoChecking}
 							>
-								{#snippet children()}
-									<span class="inline-block w-4">
-										{#if downloading || geoChecking}
-											<div class="spinner"></div>
-										{:else}
-											<Fa icon={faDownload} class="text-sm" />
-										{/if}
-									</span>
-									<TextMorph text={downloading ? 'Downloading...' : 'Download'} />
-								{/snippet}
-							</Button>
-
-							<!-- Debug download button -->
-							<!-- <Button
-							size="lg"
-							class="hidden flex-1 md:flex xl:flex-none"
-							onclick={handleDebugDownload}
-							disabled={debugDownloading}
-						>
-							{#snippet children()}
 								<span class="inline-block w-4">
-									{#if debugDownloading}
+									{#if downloading || geoChecking}
 										<div class="spinner"></div>
 									{:else}
 										<Fa icon={faDownload} class="text-sm" />
 									{/if}
 								</span>
-								Debug DL
-							{/snippet}
-						</Button> -->
+								<TextMorph text={downloading ? 'Downloading...' : 'Download'} />
+							</Button>
 						</div>
 					</div>
 

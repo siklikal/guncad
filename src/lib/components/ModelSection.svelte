@@ -23,10 +23,9 @@
 		title: string;
 		items: Model[];
 		href?: string;
-		badge?: BadgeType; // section-level badge
 	}
 
-	let { title, items, href = '/collections', badge = null }: ModelSectionProps = $props();
+	let { title, items, href = '/collections' }: ModelSectionProps = $props();
 
 	function getVisibilityClass(index: number) {
 		if (index < 3) {
@@ -65,7 +64,7 @@
 <div
 	class="my-5 grid grid-cols-1 gap-4 sm:grid-cols-1 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
 >
-	{#each items as item, index}
+	{#each items as item, index (index)}
 		<div class={getVisibilityClass(index)}>
 			<ModelCard
 				title={item.title}

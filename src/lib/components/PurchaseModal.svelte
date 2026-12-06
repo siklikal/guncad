@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button/index.js';
 	import Fa from 'svelte-fa';
-	import { faXmark, faCheck, faInfinity } from '@fortawesome/free-solid-svg-icons';
+	import { faXmark, faCheck } from '@fortawesome/free-solid-svg-icons';
 	import { Loader2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { auth, user } from '$lib/stores/auth';
@@ -257,13 +257,6 @@
 			error = err instanceof Error ? err.message : 'Payment failed';
 		} finally {
 			processing = false;
-		}
-	}
-
-	// Close modal when clicking backdrop
-	function handleBackdropClick(e: MouseEvent) {
-		if (e.target === e.currentTarget) {
-			closeModal();
 		}
 	}
 

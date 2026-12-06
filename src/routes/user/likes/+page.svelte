@@ -98,7 +98,7 @@
 					</tr>
 				</thead>
 				<tbody class="divide-y divide-neutral-700">
-					{#each likes as like}
+					{#each likes as like, i (i)}
 						<tr class="bg-neutral-800/30 hover:bg-neutral-800/50">
 							<td class="px-6 py-4">
 								<a href="/details/{like.model_id}" class="flex items-center gap-4 hover:opacity-80">
@@ -118,18 +118,16 @@
 									onclick={() => removeLike(like.model_id)}
 									disabled={removingLike === like.model_id}
 								>
-									{#snippet children()}
-										<span class="inline-block w-4">
-											{#if removingLike === like.model_id}
-												<div
-													class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
-												></div>
-											{:else}
-												<Fa icon={faTrash} class="text-sm" />
-											{/if}
-										</span>
-										Unlike
-									{/snippet}
+									<span class="inline-block w-4">
+										{#if removingLike === like.model_id}
+											<div
+												class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+											></div>
+										{:else}
+											<Fa icon={faTrash} class="text-sm" />
+										{/if}
+									</span>
+									Unlike
 								</Button>
 							</td>
 						</tr>
@@ -140,7 +138,7 @@
 
 		<!-- Mobile Card View -->
 		<div class="space-y-4 lg:hidden">
-			{#each likes as like}
+			{#each likes as like, i (i)}
 				<div class="rounded-lg border border-neutral-700 bg-neutral-800/30 p-4">
 					<a href="/details/{like.model_id}" class="block">
 						<div
@@ -156,18 +154,16 @@
 						onclick={() => removeLike(like.model_id)}
 						disabled={removingLike === like.model_id}
 					>
-						{#snippet children()}
-							<span class="inline-block w-4">
-								{#if removingLike === like.model_id}
-									<div
-										class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
-									></div>
-								{:else}
-									<Fa icon={faTrash} class="text-sm" />
-								{/if}
-							</span>
-							Unlike
-						{/snippet}
+						<span class="inline-block w-4">
+							{#if removingLike === like.model_id}
+								<div
+									class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+								></div>
+							{:else}
+								<Fa icon={faTrash} class="text-sm" />
+							{/if}
+						</span>
+						Unlike
 					</Button>
 				</div>
 			{/each}

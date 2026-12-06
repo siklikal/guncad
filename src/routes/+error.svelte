@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { CircleAlert, House, ArrowLeft } from '@lucide/svelte';
+	import { CircleAlert, House } from '@lucide/svelte';
 
 	const status = $derived(page.status);
 	const message = $derived(page.error?.message || 'Something went wrong');

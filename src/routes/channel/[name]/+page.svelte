@@ -172,14 +172,15 @@
 	}
 
 	function updateFilters() {
-		const params = new URLSearchParams();
+		// Plain object, not a mutated URLSearchParams: this is a one-off query string, not reactive state.
+		const query: Record<string, string> = {};
 		if (selectedSort && selectedSort !== 'newest') {
-			params.set('sort', selectedSort);
+			query.sort = selectedSort;
 		}
 		if (selectedTime && selectedTime !== 'alltime') {
-			params.set('time', selectedTime);
+			query.time = selectedTime;
 		}
-		const queryString = params.toString();
+		const queryString = new URLSearchParams(query).toString();
 		goto(queryString ? `/channel/${channelName}?${queryString}` : `/channel/${channelName}`, {
 			replaceState: true,
 			keepFocus: true,
@@ -223,7 +224,7 @@
 				bind:value={selectedSort}
 				onchange={updateFilters}
 			>
-				{#each sortOptions as option}
+				{#each sortOptions as option (option.value)}
 					<option value={option.value}>{option.label}</option>
 				{/each}
 			</select>
@@ -232,7 +233,7 @@
 				bind:value={selectedTime}
 				onchange={updateFilters}
 			>
-				{#each timeOptions as option}
+				{#each timeOptions as option (option.value)}
 					<option value={option.value}>{option.label}</option>
 				{/each}
 			</select>
@@ -252,7 +253,7 @@
 		<div
 			class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
 		>
-			{#each projects as project}
+			{#each projects as project, i (i)}
 				<div class="animate-in fade-in" style="animation-duration: 400ms;">
 					<ModelCard
 						title={project.title}

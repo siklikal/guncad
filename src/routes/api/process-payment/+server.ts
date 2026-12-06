@@ -118,7 +118,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 				// Payment approved — record in Supabase
 				const supabase = createClient(PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-				const { data: insertData, error: dbError } = await supabase
+				const { error: dbError } = await supabase
 					.from('payments')
 					.insert({
 						user_id: paymentUserId,
