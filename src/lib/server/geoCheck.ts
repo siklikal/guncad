@@ -1,7 +1,15 @@
 import { IPGEOLOCATION_API_KEY } from '$env/static/private';
 
 // US states where purchases are blocked
-const BLOCKED_STATES = ['California', 'New Jersey', 'Washington', 'Delaware', 'Rhode Island', 'Connecticut', 'District of Columbia'];
+const BLOCKED_STATES = [
+	'California',
+	'New Jersey',
+	'Washington',
+	'Delaware',
+	'Rhode Island',
+	'Connecticut',
+	'District of Columbia'
+];
 
 interface GeoResult {
 	allowed: boolean;
@@ -53,7 +61,6 @@ function getSecurityDenyReason(security: {
 	return `Downloads are not available while using ${leading} or ${last}.`;
 }
 
-
 /**
  * Check if a purchase is allowed based on IP geolocation.
  * Blocks VPN/proxy/Tor/relay users and users from restricted states.
@@ -80,7 +87,8 @@ export async function checkGeoPurchase(ip: string): Promise<GeoResult> {
 			console.error('[GeoCheck] API returned status:', response.status);
 			return {
 				allowed: false,
-				reason: 'We could not verify your location or network connection. Please try again in a few minutes.',
+				reason:
+					'We could not verify your location or network connection. Please try again in a few minutes.',
 				debug: {
 					provider: 'ipgeolocation',
 					providerStatus: response.status,
@@ -96,7 +104,9 @@ export async function checkGeoPurchase(ip: string): Promise<GeoResult> {
 
 		// API may omit geo/security data for invalid or private IPs (e.g. localhost)
 		if (!data.security || !data.location) {
-			console.warn('[GeoCheck] No security/location data returned (likely localhost or invalid IP)');
+			console.warn(
+				'[GeoCheck] No security/location data returned (likely localhost or invalid IP)'
+			);
 			return {
 				allowed: false,
 				reason: 'We could not verify your location or network connection for this request.',
@@ -113,8 +123,22 @@ export async function checkGeoPurchase(ip: string): Promise<GeoResult> {
 		}
 
 		console.log('[GeoCheck] IP:', data.ip);
-		console.log('[GeoCheck] Country:', data.location.country_name, '| Region:', data.location.state_prov);
-		console.log('[GeoCheck] VPN:', data.security.is_vpn, '| Proxy:', data.security.is_proxy, '| Tor:', data.security.is_tor, '| Relay:', data.security.is_relay);
+		console.log(
+			'[GeoCheck] Country:',
+			data.location.country_name,
+			'| Region:',
+			data.location.state_prov
+		);
+		console.log(
+			'[GeoCheck] VPN:',
+			data.security.is_vpn,
+			'| Proxy:',
+			data.security.is_proxy,
+			'| Tor:',
+			data.security.is_tor,
+			'| Relay:',
+			data.security.is_relay
+		);
 
 		// Must be in the United States
 		if (data.location.country_name !== 'United States') {
@@ -169,7 +193,12 @@ export async function checkGeoPurchase(ip: string): Promise<GeoResult> {
 		}
 
 		// Check VPN/proxy/Tor/relay only after country/state eligibility passes
-		if (data.security.is_vpn || data.security.is_proxy || data.security.is_tor || data.security.is_relay) {
+		if (
+			data.security.is_vpn ||
+			data.security.is_proxy ||
+			data.security.is_tor ||
+			data.security.is_relay
+		) {
 			return {
 				allowed: false,
 				reason: getSecurityDenyReason(data.security),
@@ -219,7 +248,8 @@ export async function checkGeoPurchase(ip: string): Promise<GeoResult> {
 		console.error('[GeoCheck] Error:', error);
 		return {
 			allowed: false,
-			reason: 'We could not verify your location or network connection. Please try again in a few minutes.',
+			reason:
+				'We could not verify your location or network connection. Please try again in a few minutes.',
 			debug: {
 				provider: 'ipgeolocation',
 				requestIp: ip,

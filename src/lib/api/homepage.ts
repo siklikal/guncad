@@ -62,21 +62,24 @@ export async function fetchSpotlights() {
 		return {
 			exclusive: spotlightExclusive || {
 				title: 'The Hello Kitty',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Hello-Kitty-Beta-1:7',
 				views: 0,
 				likes: 0
 			},
 			featured: spotlightFeatured || {
 				title: 'Chode Muzzle Brake',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Chode-Muzzle-Brake:c',
 				views: 0,
 				likes: 0
 			},
 			trending: spotlightTrending || {
 				title: 'Tiny 11',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Tiny-11:5',
 				views: 0,
 				likes: 0
@@ -87,21 +90,24 @@ export async function fetchSpotlights() {
 		return {
 			exclusive: {
 				title: 'The Hello Kitty',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Hello-Kitty-Beta-1:7',
 				views: 0,
 				likes: 0
 			},
 			featured: {
 				title: 'Chode Muzzle Brake',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Chode-Muzzle-Brake:c',
 				views: 0,
 				likes: 0
 			},
 			trending: {
 				title: 'Tiny 11',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Tiny-11:5',
 				views: 0,
 				likes: 0

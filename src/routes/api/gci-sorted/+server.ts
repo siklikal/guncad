@@ -66,7 +66,8 @@ export const GET: RequestHandler = async ({ url, fetch: serverFetch }) => {
 						'https://guncadindex.com/static/images/default-avatar.png'
 				},
 				description: release.description || '',
-				lbryUrl: release.origin?.links?.find((link: any) => link.url?.startsWith('lbry://'))?.url || ''
+				lbryUrl:
+					release.origin?.links?.find((link: any) => link.url?.startsWith('lbry://'))?.url || ''
 			};
 		});
 

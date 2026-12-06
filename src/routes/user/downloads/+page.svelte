@@ -138,7 +138,9 @@
 
 	{#if loading}
 		<div class="flex items-center justify-center py-16">
-			<div class="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
+			<div
+				class="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"
+			></div>
 		</div>
 	{:else if error}
 		<div class="rounded-lg border border-red-500 bg-red-500/10 p-4 text-red-400">
@@ -161,9 +163,16 @@
 				<thead class="bg-neutral-800">
 					<tr>
 						<th class="w-full px-6 py-4 text-left text-sm font-semibold text-neutral-300">Model</th>
-						<th class="px-6 py-4 text-left text-sm font-semibold whitespace-nowrap text-neutral-300">Date</th>
-						<th class="px-6 py-4 text-left text-sm font-semibold whitespace-nowrap text-neutral-300">Price</th>
-						<th class="px-6 py-4 text-right text-sm font-semibold whitespace-nowrap text-neutral-300">Action</th>
+						<th class="px-6 py-4 text-left text-sm font-semibold whitespace-nowrap text-neutral-300"
+							>Date</th
+						>
+						<th class="px-6 py-4 text-left text-sm font-semibold whitespace-nowrap text-neutral-300"
+							>Price</th
+						>
+						<th
+							class="px-6 py-4 text-right text-sm font-semibold whitespace-nowrap text-neutral-300"
+							>Action</th
+						>
 					</tr>
 				</thead>
 				<tbody class="divide-y divide-neutral-700">
@@ -183,7 +192,7 @@
 									</div>
 								</a>
 							</td>
-							<td class="whitespace-nowrap px-6 py-4">
+							<td class="px-6 py-4 whitespace-nowrap">
 								<div class="flex items-center gap-2 text-neutral-300">
 									<Fa icon={faCalendar} class="text-sm text-neutral-500" />
 									<span>{formatDate(purchase.purchased_at)}</span>
@@ -203,7 +212,9 @@
 									{#snippet children()}
 										<span class="inline-block w-4">
 											{#if downloadingModel === purchase.model_id}
-												<div class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+												<div
+													class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+												></div>
 											{:else}
 												<Fa icon={faDownload} class="text-sm" />
 											{/if}
@@ -248,7 +259,9 @@
 						{#snippet children()}
 							<span class="inline-block w-4">
 								{#if downloadingModel === purchase.model_id}
-									<div class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+									<div
+										class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+									></div>
 								{:else}
 									<Fa icon={faDownload} class="text-sm" />
 								{/if}

@@ -7,10 +7,8 @@ import { PUBLIC_SUPABASE_URL } from '$env/static/public';
 export const POST: RequestHandler = async ({ request }) => {
 	try {
 		const { projectId, baseViews, baseLikes } = await request.json();
-		const normalizedBaseViews =
-			typeof baseViews === 'number' ? baseViews : Number(baseViews ?? 0);
-		const normalizedBaseLikes =
-			typeof baseLikes === 'number' ? baseLikes : Number(baseLikes ?? 0);
+		const normalizedBaseViews = typeof baseViews === 'number' ? baseViews : Number(baseViews ?? 0);
+		const normalizedBaseLikes = typeof baseLikes === 'number' ? baseLikes : Number(baseLikes ?? 0);
 
 		if (!projectId) {
 			return json({ error: 'Project ID is required' }, { status: 400 });

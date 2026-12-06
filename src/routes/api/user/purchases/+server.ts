@@ -78,7 +78,9 @@ export const GET: RequestHandler = async ({ locals, fetch }) => {
 						const projectUrl = `https://guncadindex.com/detail/${payment.model_id}`;
 						const project = projectsByUrl.get(projectUrl);
 						const resolvedTitle =
-							project?.title && project.title !== 'Unknown Title' ? project.title : payment.model_id;
+							project?.title && project.title !== 'Unknown Title'
+								? project.title
+								: payment.model_id;
 						const resolvedImage =
 							project?.title && project.title !== 'Unknown Title' && project.image
 								? project.image

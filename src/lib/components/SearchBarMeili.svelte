@@ -104,7 +104,8 @@
 				return;
 			}
 
-			const status = typeof error === 'object' && error && 'status' in error ? error.status : undefined;
+			const status =
+				typeof error === 'object' && error && 'status' in error ? error.status : undefined;
 			const shouldDisable =
 				status === 401 || status === 403 || status === 404 || status === 422 || status === 503;
 

@@ -36,11 +36,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		if (existingLike) {
 			// Unlike: remove from user_likes and decrement our_likes
 			await Promise.all([
-				supabase
-					.from('user_likes')
-					.delete()
-					.eq('user_id', user.id)
-					.eq('project_id', projectId),
+				supabase.from('user_likes').delete().eq('user_id', user.id).eq('project_id', projectId),
 				supabase.rpc('decrement_likes', { p_project_id: projectId })
 			]);
 			isLiked = false;

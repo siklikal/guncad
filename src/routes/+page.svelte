@@ -73,12 +73,16 @@
 							<span class="inline md:block">GunCAD and 3D2A Files</span>
 						</p>
 						<p class="text-[16px] md:text-2xl">By the community, for the community</p>
-						<a href="/explore" class="rounded-full bg-black px-8 py-3 font-bold text-white">Explore Files</a>
+						<a href="/explore" class="rounded-full bg-black px-8 py-3 font-bold text-white"
+							>Explore Files</a
+						>
 					</div>
 				</div>
 			</div>
 
-			<div class="flex flex-1 flex-col gap-5 md:flex-row {spotlightsLoaded ? 'fade-in' : 'opacity-0'}">
+			<div
+				class="flex flex-1 flex-col gap-5 md:flex-row {spotlightsLoaded ? 'fade-in' : 'opacity-0'}"
+			>
 				<div class="flex h-[250px] flex-col gap-2 md:flex-1 xl:h-full" id="spotlight-exclusive">
 					<a
 						href={pageData.spotlightExclusive.id
@@ -87,7 +91,9 @@
 						class="group flex-1 rounded-lg bg-neutral-800"
 					>
 						<div
-							class="h-full flex-1 rounded-lg bg-cover bg-center transition-opacity duration-500 {spotlightsLoaded ? 'opacity-100' : 'opacity-0'}"
+							class="h-full flex-1 rounded-lg bg-cover bg-center transition-opacity duration-500 {spotlightsLoaded
+								? 'opacity-100'
+								: 'opacity-0'}"
 							style="background-image: url('{pageData.spotlightExclusive.image}');"
 						>
 							<div class="flex h-full flex-col justify-between">
@@ -127,7 +133,9 @@
 						class="group flex-1 rounded-lg bg-neutral-800"
 					>
 						<div
-							class="h-full flex-1 rounded-lg bg-cover bg-center transition-opacity duration-500 {spotlightsLoaded ? 'opacity-100' : 'opacity-0'}"
+							class="h-full flex-1 rounded-lg bg-cover bg-center transition-opacity duration-500 {spotlightsLoaded
+								? 'opacity-100'
+								: 'opacity-0'}"
 							style="background-image: url('{pageData.spotlightFeatured.image}');"
 						>
 							<div class="flex h-full flex-col justify-between">
@@ -166,7 +174,9 @@
 						class="group flex-1 rounded-lg bg-neutral-800"
 					>
 						<div
-							class="h-full flex-1 rounded-lg bg-cover bg-center transition-opacity duration-500 {spotlightsLoaded ? 'opacity-100' : 'opacity-0'}"
+							class="h-full flex-1 rounded-lg bg-cover bg-center transition-opacity duration-500 {spotlightsLoaded
+								? 'opacity-100'
+								: 'opacity-0'}"
 							style="background-image: url('{pageData.spotlightTrending.image}');"
 						>
 							<div class="flex h-full flex-col justify-between">
@@ -205,7 +215,9 @@
 			<div class="mt-10">
 				<a href="/explore?sort=popular&time=alltime" class="group inline-flex items-end gap-1.5">
 					<h2 class="text-2xl leading-none font-bold group-hover:text-blue-600">Most Popular</h2>
-					<div class="flex items-end group-hover:text-blue-600"><Fa icon={faChevronRight} class="text-xl" /></div>
+					<div class="flex items-end group-hover:text-blue-600">
+						<Fa icon={faChevronRight} class="text-xl" />
+					</div>
 				</a>
 				<div class="my-5">
 					<ModelsSkeleton />
@@ -225,7 +237,9 @@
 			<div class="mt-10">
 				<a href="/explore?sort=newest&time=alltime" class="group inline-flex items-end gap-1.5">
 					<h2 class="text-2xl leading-none font-bold group-hover:text-blue-600">Newest</h2>
-					<div class="flex items-end group-hover:text-blue-600"><Fa icon={faChevronRight} class="text-xl" /></div>
+					<div class="flex items-end group-hover:text-blue-600">
+						<Fa icon={faChevronRight} class="text-xl" />
+					</div>
 				</a>
 				<div class="my-5">
 					<ModelsSkeleton />
@@ -240,8 +254,12 @@
 		{#await pageData.recentlyUpdated}
 			<div class="mt-10">
 				<a href="/explore?sort=updated&time=alltime" class="group inline-flex items-end gap-1.5">
-					<h2 class="text-2xl leading-none font-bold group-hover:text-blue-600">Recently Updated</h2>
-					<div class="flex items-end group-hover:text-blue-600"><Fa icon={faChevronRight} class="text-xl" /></div>
+					<h2 class="text-2xl leading-none font-bold group-hover:text-blue-600">
+						Recently Updated
+					</h2>
+					<div class="flex items-end group-hover:text-blue-600">
+						<Fa icon={faChevronRight} class="text-xl" />
+					</div>
 				</a>
 				<div class="my-5">
 					<ModelsSkeleton />
@@ -260,7 +278,9 @@
 		<div class="mt-10 hidden">
 			<a href="/" class="group inline-flex items-end gap-1.5">
 				<h2 class="text-2xl leading-none font-bold group-hover:text-blue-600">Ready to Print</h2>
-				<div class="flex items-end group-hover:text-blue-600"><Fa icon={faChevronRight} class="text-xl" /></div>
+				<div class="flex items-end group-hover:text-blue-600">
+					<Fa icon={faChevronRight} class="text-xl" />
+				</div>
 			</a>
 		</div>
 

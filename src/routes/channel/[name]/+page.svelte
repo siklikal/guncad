@@ -199,7 +199,10 @@
 			{#if channelAvatar && !initialLoading}
 				<div
 					class="h-12 w-12 shrink-0 rounded-full bg-cover bg-center"
-					style="background-image: url('{channelAvatar !== 'https://guncadindex.com/static/images/default-avatar.png' ? channelAvatar : '/images/default-avatar.avif'}');"
+					style="background-image: url('{channelAvatar !==
+					'https://guncadindex.com/static/images/default-avatar.png'
+						? channelAvatar
+						: '/images/default-avatar.avif'}');"
 				></div>
 			{:else if initialLoading}
 				<div class="h-12 w-12 animate-pulse rounded-full bg-neutral-700"></div>

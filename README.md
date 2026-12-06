@@ -35,25 +35,25 @@ The app deploys on Railway as a Node.js service. Railway auto-detects the `packa
 
 Set these in Railway's Variables tab:
 
-| Variable | Description |
-|---|---|
-| `PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-only) |
-| `ACCOUNT_NUMBER_PEPPER` | Hex string for hashing account numbers |
-| `BETA_ACCESS_PASSWORD` | Shared password for beta access gate |
-| `LBRY_SERVER_URL` | LBRY file server URL |
-| `ADN_TRANSACTION_KEY` | Authorize.Net transaction key (server-only) |
-| `ADN_API_ENDPOINT` | Authorize.Net API endpoint |
-| `PUBLIC_ADN_API_LOGIN_ID` | Authorize.Net API login ID |
-| `PUBLIC_ADN_PUBLIC_CLIENT_KEY` | Authorize.Net public client key |
-| `PUBLIC_ADN_ACCEPT_JS_URL` | Authorize.Net Accept.js script URL |
-| `PUBLIC_MODEL_PURCHASE_PRICE` | Default model price |
-| `IPGEOLOCATION_API_KEY` | IP geolocation and VPN/proxy detection API key |
-| `BYPASS_GEO_CHECK` | Skip geo/VPN checks (`true` for dev, `false` for prod) |
-| `PUBLIC_MEILISEARCH_URL` | Meilisearch instance URL |
-| `PUBLIC_MEILISEARCH_SEARCH_KEY` | Meilisearch search-only API key (safe for client) |
-| `MEILISEARCH_MASTER_KEY` | Meilisearch master key (server-only, for indexing) |
+| Variable                        | Description                                            |
+| ------------------------------- | ------------------------------------------------------ |
+| `PUBLIC_SUPABASE_URL`           | Supabase project URL                                   |
+| `PUBLIC_SUPABASE_ANON_KEY`      | Supabase anonymous key                                 |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Supabase service role key (server-only)                |
+| `ACCOUNT_NUMBER_PEPPER`         | Hex string for hashing account numbers                 |
+| `BETA_ACCESS_PASSWORD`          | Shared password for beta access gate                   |
+| `LBRY_SERVER_URL`               | LBRY file server URL                                   |
+| `ADN_TRANSACTION_KEY`           | Authorize.Net transaction key (server-only)            |
+| `ADN_API_ENDPOINT`              | Authorize.Net API endpoint                             |
+| `PUBLIC_ADN_API_LOGIN_ID`       | Authorize.Net API login ID                             |
+| `PUBLIC_ADN_PUBLIC_CLIENT_KEY`  | Authorize.Net public client key                        |
+| `PUBLIC_ADN_ACCEPT_JS_URL`      | Authorize.Net Accept.js script URL                     |
+| `PUBLIC_MODEL_PURCHASE_PRICE`   | Default model price                                    |
+| `IPGEOLOCATION_API_KEY`         | IP geolocation and VPN/proxy detection API key         |
+| `BYPASS_GEO_CHECK`              | Skip geo/VPN checks (`true` for dev, `false` for prod) |
+| `PUBLIC_MEILISEARCH_URL`        | Meilisearch instance URL                               |
+| `PUBLIC_MEILISEARCH_SEARCH_KEY` | Meilisearch search-only API key (safe for client)      |
+| `MEILISEARCH_MASTER_KEY`        | Meilisearch master key (server-only, for indexing)     |
 
 Variables prefixed with `PUBLIC_` are accessible client-side. All others are server-only.
 
@@ -114,6 +114,7 @@ Once `MEILI_MASTER_KEY` is set, Meilisearch generates two API keys automatically
 - **Search key** — safe for client-side/frontend use
 
 Retrieve them:
+
 ```sh
 curl -H "Authorization: Bearer YOUR_MASTER_KEY" https://your-meilisearch-url/keys
 ```
@@ -153,14 +154,14 @@ The app sources model data from the GunCAD Index API.
 GET /api/releases/?format=json&limit=20&offset=0&ordering=-released
 ```
 
-| Parameter | Description |
-|---|---|
-| `format` | Response format (`json`) |
-| `limit` | Results per page (max `1000`) |
-| `offset` | Pagination offset |
+| Parameter  | Description                            |
+| ---------- | -------------------------------------- |
+| `format`   | Response format (`json`)               |
+| `limit`    | Results per page (max `1000`)          |
+| `offset`   | Pagination offset                      |
 | `ordering` | Sort field (`-released`, `name`, etc.) |
-| `search` | Search query |
-| `tag` | Filter by tag slug |
+| `search`   | Search query                           |
+| `tag`      | Filter by tag slug                     |
 
 ### Get Tags
 

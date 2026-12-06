@@ -48,13 +48,11 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		const sessionTokenHash = hashSessionToken(sessionToken);
 		const expiresAt = getSessionExpiryDate();
 
-		const { error: sessionError } = await supabase
-			.from('auth_sessions')
-			.insert({
-				user_id: identity.user_id,
-				session_token_hash: sessionTokenHash,
-				expires_at: expiresAt.toISOString()
-			});
+		const { error: sessionError } = await supabase.from('auth_sessions').insert({
+			user_id: identity.user_id,
+			session_token_hash: sessionTokenHash,
+			expires_at: expiresAt.toISOString()
+		});
 
 		if (sessionError) {
 			return json({ error: sessionError.message }, { status: 500 });

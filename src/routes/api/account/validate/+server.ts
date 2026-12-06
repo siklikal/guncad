@@ -36,10 +36,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
 		if (!profile || profile.status !== 'active') {
 			const status = profile?.status || 'unknown';
-			return json(
-				{ valid: false, error: `Account status: ${status}` },
-				{ status: 403 }
-			);
+			return json({ valid: false, error: `Account status: ${status}` }, { status: 403 });
 		}
 
 		return json({ valid: true, userId: identity.user_id });

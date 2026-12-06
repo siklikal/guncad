@@ -4,15 +4,16 @@
 
 <svelte:head>
 	<title>Blog - GUNCAD</title>
-	<meta name="description" content="Stay updated with the latest news, guides, and tutorials for 3D-printed firearm projects" />
+	<meta
+		name="description"
+		content="Stay updated with the latest news, guides, and tutorials for 3D-printed firearm projects"
+	/>
 </svelte:head>
 
 <div class="container mx-auto">
 	<div class="mb-8">
 		<h1 class="text-3xl font-bold md:text-4xl">Blog</h1>
-		<p class="mt-2 text-neutral-400">
-			Stay updated with the latest news, guides, and tutorials
-		</p>
+		<p class="mt-2 text-neutral-400">Stay updated with the latest news, guides, and tutorials</p>
 	</div>
 
 	<div

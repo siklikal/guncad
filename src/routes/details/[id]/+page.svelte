@@ -188,7 +188,10 @@
 		if (!$user) {
 			hapticTrigger('error');
 			toast.error('Log in to bookmark files', {
-				action: { label: 'Log in', onClick: () => goto(`/login?redirect=${encodeURIComponent(window.location.pathname)}`) }
+				action: {
+					label: 'Log in',
+					onClick: () => goto(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)
+				}
 			});
 			return;
 		}
@@ -219,7 +222,10 @@
 		if (!$user) {
 			hapticTrigger('error');
 			toast.error('Log in to like files', {
-				action: { label: 'Log in', onClick: () => goto(`/login?redirect=${encodeURIComponent(window.location.pathname)}`) }
+				action: {
+					label: 'Log in',
+					onClick: () => goto(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)
+				}
 			});
 			return;
 		}
@@ -306,7 +312,8 @@
 
 			if (!securityResult.allowed) {
 				securityBlockReason =
-					securityResult.reason || 'Download is not available from your current network or location.';
+					securityResult.reason ||
+					'Download is not available from your current network or location.';
 				showSecurityBlockedModal = true;
 				hapticTrigger('error');
 				return;
@@ -498,9 +505,13 @@
 					</div>
 				</div>
 				<!-- Stats bar (6 cells matching real grid) -->
-				<div class="grid w-full grid-cols-3 overflow-hidden rounded-lg border border-neutral-700 2xl:flex 2xl:w-auto">
+				<div
+					class="grid w-full grid-cols-3 overflow-hidden rounded-lg border border-neutral-700 2xl:flex 2xl:w-auto"
+				>
 					{#each Array(6) as _}
-						<div class="flex flex-1 items-center justify-center gap-2 border-r border-neutral-700 bg-neutral-800 p-2 last:border-r-0">
+						<div
+							class="flex flex-1 items-center justify-center gap-2 border-r border-neutral-700 bg-neutral-800 p-2 last:border-r-0"
+						>
 							<div class="h-3 w-3 animate-pulse rounded bg-neutral-700"></div>
 							<div class="h-3 w-10 animate-pulse rounded bg-neutral-700"></div>
 						</div>
@@ -548,7 +559,9 @@
 
 						<!-- User Info -->
 						<a
-							href="/channel/{loadedProject.user.handle ? loadedProject.user.handle.replace('@', '') : loadedProject.user.username}"
+							href="/channel/{loadedProject.user.handle
+								? loadedProject.user.handle.replace('@', '')
+								: loadedProject.user.username}"
 							class="group/user inline-flex items-center gap-1.5"
 						>
 							<div
@@ -582,7 +595,9 @@
 						</div>
 					{/if} -->
 
-					<div class="grid w-full grid-cols-3 overflow-hidden rounded-lg border border-neutral-400 2xl:flex 2xl:w-auto">
+					<div
+						class="grid w-full grid-cols-3 overflow-hidden rounded-lg border border-neutral-400 2xl:flex 2xl:w-auto"
+					>
 						<div
 							class="flex flex-1 items-center justify-center gap-2 border-r border-neutral-400 bg-neutral-800 p-2"
 						>
@@ -599,7 +614,9 @@
 								{#if statsLoaded}
 									{formatNumber(projectStats.views || loadedProject.views)}
 								{:else}
-									<span class="inline-block h-3 w-7 align-middle animate-pulse rounded-sm bg-neutral-600"></span>
+									<span
+										class="inline-block h-3 w-7 animate-pulse rounded-sm bg-neutral-600 align-middle"
+									></span>
 								{/if}
 							</p>
 						</div>
@@ -611,31 +628,37 @@
 								{#if statsLoaded}
 									<TextMorph text={formatNumber(projectStats.likes || loadedProject.likes)} />
 								{:else}
-									<span class="inline-block h-3 w-6 align-middle animate-pulse rounded-sm bg-neutral-600"></span>
+									<span
+										class="inline-block h-3 w-6 animate-pulse rounded-sm bg-neutral-600 align-middle"
+									></span>
 								{/if}
 							</p>
 						</div>
 						<div
-							class="flex flex-1 items-center justify-center gap-2 border-r border-t border-neutral-400 bg-neutral-800 p-2 2xl:border-t-0"
+							class="flex flex-1 items-center justify-center gap-2 border-t border-r border-neutral-400 bg-neutral-800 p-2 2xl:border-t-0"
 						>
 							<Fa icon={faBookmark} class="text-sm text-neutral-400" />
 							<p class="text-xs font-semibold">
 								{#if statsLoaded}
 									{formatNumber(projectStats.bookmarks)}
 								{:else}
-									<span class="inline-block h-3 w-5 align-middle animate-pulse rounded-sm bg-neutral-600"></span>
+									<span
+										class="inline-block h-3 w-5 animate-pulse rounded-sm bg-neutral-600 align-middle"
+									></span>
 								{/if}
 							</p>
 						</div>
 						<div
-							class="flex flex-1 items-center justify-center gap-2 border-r border-t border-neutral-400 bg-neutral-800 p-2 2xl:border-t-0"
+							class="flex flex-1 items-center justify-center gap-2 border-t border-r border-neutral-400 bg-neutral-800 p-2 2xl:border-t-0"
 						>
 							<Fa icon={faDownload} class="text-sm text-neutral-400" />
 							<p class="text-xs font-semibold">
 								{#if statsLoaded}
 									{formatNumber(projectStats.downloads)}
 								{:else}
-									<span class="inline-block h-3 w-5 align-middle animate-pulse rounded-sm bg-neutral-600"></span>
+									<span
+										class="inline-block h-3 w-5 animate-pulse rounded-sm bg-neutral-600 align-middle"
+									></span>
 								{/if}
 							</p>
 						</div>
@@ -683,7 +706,12 @@
 							{/snippet}
 						</Button>
 
-						<Button size="lg" class="flex-1" onclick={handleDownload} disabled={downloading || geoChecking}>
+						<Button
+							size="lg"
+							class="flex-1"
+							onclick={handleDownload}
+							disabled={downloading || geoChecking}
+						>
 							{#snippet children()}
 								<span class="inline-block w-4">
 									{#if downloading || geoChecking}
@@ -717,7 +745,9 @@
 					</div>
 
 					<div class="flex hidden flex-col items-center justify-between gap-5 2xl:flex-row">
-						<div class="grid w-full grid-cols-2 overflow-hidden rounded-lg border border-neutral-400 xl:flex xl:w-auto">
+						<div
+							class="grid w-full grid-cols-2 overflow-hidden rounded-lg border border-neutral-400 xl:flex xl:w-auto"
+						>
 							<div
 								class="flex flex-1 items-center justify-center gap-1 rounded-tl-lg rounded-bl-lg border-r border-neutral-400 bg-neutral-800 p-3"
 							>
@@ -726,7 +756,8 @@
 									{#if statsLoaded}
 										{formatNumber(projectStats.views || loadedProject.views)}
 									{:else}
-										<span class="inline-block h-3.5 w-8 animate-pulse rounded-sm bg-neutral-600"></span>
+										<span class="inline-block h-3.5 w-8 animate-pulse rounded-sm bg-neutral-600"
+										></span>
 									{/if}
 								</p>
 							</div>
@@ -738,7 +769,8 @@
 									{#if statsLoaded}
 										<TextMorph text={formatNumber(projectStats.likes || loadedProject.likes)} />
 									{:else}
-										<span class="inline-block h-3.5 w-7 animate-pulse rounded-sm bg-neutral-600"></span>
+										<span class="inline-block h-3.5 w-7 animate-pulse rounded-sm bg-neutral-600"
+										></span>
 									{/if}
 								</p>
 							</div>
@@ -750,7 +782,8 @@
 									{#if statsLoaded}
 										{formatNumber(projectStats.bookmarks)}
 									{:else}
-										<span class="inline-block h-3.5 w-6 animate-pulse rounded-sm bg-neutral-600"></span>
+										<span class="inline-block h-3.5 w-6 animate-pulse rounded-sm bg-neutral-600"
+										></span>
 									{/if}
 								</p>
 							</div>
@@ -762,7 +795,8 @@
 									{#if statsLoaded}
 										{formatNumber(projectStats.downloads)}
 									{:else}
-										<span class="inline-block h-3.5 w-6 animate-pulse rounded-sm bg-neutral-600"></span>
+										<span class="inline-block h-3.5 w-6 animate-pulse rounded-sm bg-neutral-600"
+										></span>
 									{/if}
 								</p>
 							</div>
@@ -820,7 +854,12 @@
 								{/snippet}
 							</Button>
 
-							<Button size="lg" class="flex-1 xl:flex-none" onclick={handleDownload} disabled={downloading || geoChecking}>
+							<Button
+								size="lg"
+								class="flex-1 xl:flex-none"
+								onclick={handleDownload}
+								disabled={downloading || geoChecking}
+							>
 								{#snippet children()}
 									<span class="inline-block w-4">
 										{#if downloading || geoChecking}
@@ -875,7 +914,9 @@
 
 {#if showSecurityBlockedModal}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-		<div class="w-full max-w-md rounded-2xl border border-neutral-700 bg-neutral-900 p-6 shadow-2xl">
+		<div
+			class="w-full max-w-md rounded-2xl border border-neutral-700 bg-neutral-900 p-6 shadow-2xl"
+		>
 			<h2 class="text-xl font-bold text-white">Download Unavailable</h2>
 			<p class="mt-3 text-sm leading-relaxed text-neutral-300">
 				{securityBlockReason}

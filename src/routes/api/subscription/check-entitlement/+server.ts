@@ -4,16 +4,12 @@ import { createClient } from '@supabase/supabase-js';
 import { PUBLIC_SUPABASE_URL } from '$env/static/public';
 import { SUPABASE_SERVICE_ROLE_KEY } from '$env/static/private';
 
-const supabaseAdmin = createClient(
-	PUBLIC_SUPABASE_URL,
-	SUPABASE_SERVICE_ROLE_KEY,
-	{
-		auth: {
-			autoRefreshToken: false,
-			persistSession: false
-		}
+const supabaseAdmin = createClient(PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+	auth: {
+		autoRefreshToken: false,
+		persistSession: false
 	}
-);
+});
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	try {
@@ -50,10 +46,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		if (purchaseError && purchaseError.code !== 'PGRST116') {
 			console.error('Error checking model purchase:', purchaseError);
-			return json(
-				{ error: 'Failed to check purchase status' },
-				{ status: 500 }
-			);
+			return json({ error: 'Failed to check purchase status' }, { status: 500 });
 		}
 
 		if (purchase) {
@@ -70,9 +63,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		});
 	} catch (error) {
 		console.error('Error in check-entitlement:', error);
-		return json(
-			{ error: 'Internal server error' },
-			{ status: 500 }
-		);
+		return json({ error: 'Internal server error' }, { status: 500 });
 	}
 };

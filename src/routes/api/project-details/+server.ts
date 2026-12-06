@@ -32,9 +32,7 @@ async function getProjectDetailsFromGCI(url: string, serverFetch: typeof fetch):
 			elapsed: `${elapsed}ms`,
 			body: errorBody.slice(0, 1000)
 		});
-		throw new Error(
-			`GCI ${response.status} ${response.statusText} for ${lbryId} (${elapsed}ms)`
-		);
+		throw new Error(`GCI ${response.status} ${response.statusText} for ${lbryId} (${elapsed}ms)`);
 	}
 
 	console.log(`[project-details] ${lbryId} OK ${elapsed}ms`);
@@ -69,7 +67,8 @@ export const POST: RequestHandler = async ({ request, fetch: serverFetch }) => {
 							'https://guncadindex.com/static/images/default-avatar.png'
 					},
 					description: release.description || '',
-					lbryUrl: release.origin?.links?.find((link: any) => link.url?.startsWith('lbry://'))?.url || '',
+					lbryUrl:
+						release.origin?.links?.find((link: any) => link.url?.startsWith('lbry://'))?.url || '',
 					released: release.released || null,
 					fileSize: release.origin?.size || 0
 				};
@@ -77,7 +76,8 @@ export const POST: RequestHandler = async ({ request, fetch: serverFetch }) => {
 				console.error(`[project-details] Failed: ${url}`, error);
 				return {
 					title: 'Unknown Title',
-					image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+					image:
+						'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 					url: url,
 					views: 0,
 					likes: 0,

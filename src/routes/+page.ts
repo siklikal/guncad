@@ -79,21 +79,24 @@ async function fetchSpotlights(fetch: typeof globalThis.fetch) {
 		return {
 			exclusive: spotlightExclusive || {
 				title: 'The Hello Kitty',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Hello-Kitty-Beta-1:7',
 				views: 0,
 				likes: 0
 			},
 			featured: spotlightFeatured || {
 				title: 'Chode Muzzle Brake',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Chode-Muzzle-Brake:c',
 				views: 0,
 				likes: 0
 			},
 			trending: spotlightTrending || {
 				title: 'DeadTrolls PA6CF',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/DeadTrolls-PA6CF-20:0',
 				views: 0,
 				likes: 0
@@ -104,21 +107,24 @@ async function fetchSpotlights(fetch: typeof globalThis.fetch) {
 		return {
 			exclusive: {
 				title: 'The Hello Kitty',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Hello-Kitty-Beta-1:7',
 				views: 0,
 				likes: 0
 			},
 			featured: {
 				title: 'Chode Muzzle Brake',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/Chode-Muzzle-Brake:c',
 				views: 0,
 				likes: 0
 			},
 			trending: {
 				title: 'DeadTrolls PA6CF',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: 'https://guncadindex.com/detail/DeadTrolls-PA6CF-20:0',
 				views: 0,
 				likes: 0

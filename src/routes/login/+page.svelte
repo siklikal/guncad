@@ -64,7 +64,6 @@
 		createdAccountNumber = formatAccountNumber(result.data.accountNumber);
 		accountNumber = createdAccountNumber;
 	}
-
 </script>
 
 <div class="flex flex-1 items-center justify-center">

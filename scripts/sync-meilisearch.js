@@ -195,7 +195,9 @@ async function fullSync(startOffset, output) {
 			records.push(transformRelease(release));
 		}
 
-		console.log(`  → Got ${data.results.length} releases (${records.length + startOffset} / ${totalCount} total)`);
+		console.log(
+			`  → Got ${data.results.length} releases (${records.length + startOffset} / ${totalCount} total)`
+		);
 
 		if (!data.next || offset + data.results.length >= totalCount) {
 			console.log('All pages fetched. Done.');
