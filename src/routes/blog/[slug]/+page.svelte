@@ -132,6 +132,7 @@
 
 	<!-- Article Content -->
 	<div class="article-content">
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- post.content is trusted, hard-coded local data, not user input -->
 		{@html post.content}
 	</div>
 
