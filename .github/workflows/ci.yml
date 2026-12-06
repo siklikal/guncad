@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      # Harmless placeholders so the build can resolve $env/static/* imports.
+      # These are NOT real credentials. Never put real keys here.
+      PUBLIC_SUPABASE_URL: http://localhost:54321
+      PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-role-key
+      ACCOUNT_NUMBER_PEPPER: ci-placeholder-pepper
+      BETA_ACCESS_PASSWORD: ci-placeholder-password
+      LBRY_SERVER_URL: http://lbry.example.invalid
+      ADN_TRANSACTION_KEY: ci-placeholder-transaction-key
+      ADN_API_ENDPOINT: https://apitest.authorize.net/xml/v1/request.api
+      PUBLIC_ADN_API_LOGIN_ID: ci-placeholder-login-id
+      PUBLIC_ADN_PUBLIC_CLIENT_KEY: ci-placeholder-client-key
+      PUBLIC_ADN_ACCEPT_JS_URL: https://jstest.authorize.net/v1/Accept.js
+      PUBLIC_ADN_TEST_CARD_NUMBER: ''
+      PUBLIC_ADN_TEST_CARD_CODE_NUMBER: ''
+      PUBLIC_ADN_TEST_CARD_EXPIRATION_MONTH: ''
+      PUBLIC_ADN_TEST_CARD_EXPIRATION_YEAR: ''
+      PUBLIC_ADN_TEST_CARD_ZIP_CODE: ''
+      PUBLIC_MODEL_PURCHASE_PRICE: '5.00'
+      IPGEOLOCATION_API_KEY: ci-placeholder-ipgeo-key
+      BYPASS_GEO_CHECK: 'false'
+      PUBLIC_MEILISEARCH_URL: http://localhost:7700
+      PUBLIC_MEILISEARCH_SEARCH_KEY: ci-placeholder-search-key
+      MEILISEARCH_MASTER_KEY: ci-placeholder-master-key
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
