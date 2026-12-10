@@ -388,6 +388,27 @@ comment on table public.user_likes is 'Tracks which users have liked which proje
 comment on column public.user_likes.project_id is 'The LBRY project ID (e.g., "Model-Name:1")';
 
 -- ============================================================================
+-- TABLE PRIVILEGES
+-- ============================================================================
+-- Only service_role gets table access. The app reads and writes every table
+-- from the server with the service role key; the browser never queries tables
+-- (it uses only Realtime, which is off). anon and authenticated get nothing, so
+-- the public anon key cannot reach these tables even if an RLS policy is wrong.
+-- Explicit, because newer Supabase projects no longer grant table privileges
+-- by default: without this, a database loaded from this file refuses every role.
+revoke all on table
+  public.payments, public.subscriptions, public.downloads, public.user_profiles,
+  public.account_identities, public.auth_sessions, public.bookmarks,
+  public.project_stats, public.user_likes
+  from anon, authenticated;
+
+grant select, insert, update, delete, truncate, references, trigger on table
+  public.payments, public.subscriptions, public.downloads, public.user_profiles,
+  public.account_identities, public.auth_sessions, public.bookmarks,
+  public.project_stats, public.user_likes
+  to service_role;
+
+-- ============================================================================
 -- HELPER FUNCTIONS
 -- ============================================================================
 -- All are SECURITY DEFINER: callable only by service_role (the server), never
