@@ -51,6 +51,40 @@ comment on column public.payments.status is 'pending = processing, completed = c
 comment on column public.payments.authorize_net_transaction_id is 'Authorize.Net transaction ID. No unique constraint for sandbox testing (sandbox returns 0 for all test transactions). In production, these will naturally be unique.';
 
 -- ============================================================================
+-- SUBSCRIPTIONS TABLE
+-- ============================================================================
+-- Time-limited subscriptions; defined before downloads, which references it
+create table if not exists public.subscriptions (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  status text not null check (status in ('active', 'cancelled', 'expired')),
+  started_at timestamp with time zone not null default now(),
+  expires_at timestamp with time zone not null,
+  authorize_net_subscription_id text,
+  created_at timestamp with time zone default now(),
+  updated_at timestamp with time zone default now()
+);
+
+create index if not exists subscriptions_user_id_idx on public.subscriptions(user_id);
+create index if not exists subscriptions_status_idx on public.subscriptions(status);
+create index if not exists subscriptions_expires_at_idx on public.subscriptions(expires_at);
+
+alter table public.subscriptions enable row level security;
+
+drop policy if exists "Users can view their own subscriptions" on public.subscriptions;
+create policy "Users can view their own subscriptions"
+  on public.subscriptions for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Service role can manage all subscriptions" on public.subscriptions;
+create policy "Service role can manage all subscriptions"
+  on public.subscriptions for all
+  using (auth.role() = 'service_role');
+
+comment on table public.subscriptions is 'User subscriptions; active until expires_at';
+comment on column public.subscriptions.status is 'active = in effect until expires_at, cancelled = ended early, expired = past expires_at';
+
+-- ============================================================================
 -- DOWNLOADS TABLE
 -- ============================================================================
 -- Tracks what models users have downloaded and how they gained access
@@ -59,7 +93,8 @@ create table if not exists public.downloads (
   user_id uuid references auth.users(id) on delete cascade not null,
   model_id text not null,
   model_title text,
-  download_type text not null check (download_type in ('purchased', 'free')),
+  download_type text not null check (download_type in ('subscription', 'purchased', 'free')),
+  subscription_id uuid references public.subscriptions(id) on delete set null,
   payment_id uuid references public.payments(id) on delete set null,
   downloaded_at timestamp with time zone default now(),
   status text not null constraint downloads_status_check check (status in ('started', 'failed', 'blocked')),
@@ -94,7 +129,7 @@ create policy "Service role can manage all downloads"
   using (auth.role() = 'service_role');
 
 comment on table public.downloads is 'Tracks user download history and entitlement source';
-comment on column public.downloads.download_type is 'purchased = bought individually, free = free model';
+comment on column public.downloads.download_type is 'subscription = via an active subscription, purchased = bought individually, free = free model';
 comment on column public.downloads.payment_id is 'The completed purchase that granted access; null on blocked rows (geo check runs before the purchase check)';
 comment on column public.downloads.status is 'Recorded by /api/lbry-download. started = file source responded and streaming began (the only status counted); failed = fetching the file failed after access was granted; blocked = refused by the geo check';
 comment on column public.downloads.failure_reason is 'Fixed code for failed/blocked rows: geo_blocked, source_unavailable, lbry_error, stream_error, file_missing';
@@ -169,11 +204,13 @@ create table if not exists public.account_identities (
   id uuid default gen_random_uuid() primary key,
   user_id uuid references auth.users(id) on delete cascade not null unique,
   lookup_token text not null unique,
+  status text not null default 'inactive' check (status in ('inactive', 'active', 'banned')),
   created_at timestamp with time zone default now(),
   updated_at timestamp with time zone default now()
 );
 
 create index if not exists account_identities_lookup_token_idx on public.account_identities(lookup_token);
+create index if not exists account_identities_status_idx on public.account_identities(status);
 
 alter table public.account_identities enable row level security;
 
@@ -190,6 +227,7 @@ create policy "Service role can manage account identities"
   using (auth.role() = 'service_role');
 
 comment on table public.account_identities is 'Maps account-number lookup token to auth.users for Mullvad-style auth';
+comment on column public.account_identities.status is 'Account lifecycle status: inactive, active, banned';
 comment on column public.account_identities.lookup_token is 'HMAC-SHA256(account_number, ACCOUNT_NUMBER_PEPPER)';
 
 -- ============================================================================
@@ -362,6 +400,41 @@ begin
   do update set
     our_likes = project_stats.our_likes + 1,
     updated_at = now();
+end;
+$$;
+
+-- Active subscription check
+create or replace function public.has_active_subscription(p_user_id uuid)
+returns boolean
+language plpgsql
+security definer
+as $$
+begin
+  return exists (
+    select 1
+    from public.subscriptions
+    where user_id = p_user_id
+      and status = 'active'
+      and expires_at > now()
+  );
+end;
+$$;
+
+-- The user's current active subscription, latest expiry first
+create or replace function public.get_active_subscription(p_user_id uuid)
+returns table(id uuid, status text, started_at timestamp with time zone, expires_at timestamp with time zone)
+language plpgsql
+security definer
+as $$
+begin
+  return query
+  select s.id, s.status, s.started_at, s.expires_at
+  from public.subscriptions s
+  where s.user_id = p_user_id
+    and s.status = 'active'
+    and s.expires_at > now()
+  order by s.expires_at desc
+  limit 1;
 end;
 $$;
 
