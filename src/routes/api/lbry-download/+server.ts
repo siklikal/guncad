@@ -7,7 +7,8 @@ import { createReadStream } from 'fs';
 import { stat } from 'fs/promises';
 import { access } from 'fs/promises';
 import { checkDownloadGeo } from '$lib/server/geoCheck';
-import { hasCompletedModelPurchase } from '$lib/server/entitlement';
+import { getCompletedModelPurchase } from '$lib/server/entitlement';
+import { recordDownload, type DownloadFailureReason } from '$lib/server/downloadLog';
 import { ModelSourceError, resolveModelLbryUri } from '$lib/server/gciRelease';
 
 interface LBRYDownloadParams {
@@ -36,6 +37,14 @@ function sanitizeFileName(name: string): string {
 		.trim()
 		.slice(0, 200);
 	return cleaned || 'download';
+}
+
+/** Returned instead of the file when the started row could not be recorded. */
+function recordFailedResponse(): Response {
+	return json(
+		{ error: 'Your download could not be started. Please try again.', reason: 'record_failed' },
+		{ status: 503 }
+	);
 }
 
 // Helper function to wait for file to be fully downloaded
@@ -76,6 +85,12 @@ async function waitForFile(filePath: string, maxWaitTime = 60000): Promise<void>
  * 3. Completed purchase of this model in payments (403, reason: no_purchase)
  * 4. The LBRY URI is resolved on the server from the model ID; the browser
  *    never supplies a URI or filename.
+ *
+ * Download records (public.downloads), the only source of public download counts:
+ * - blocked: logged-in user refused by the geo check (best-effort)
+ * - failed: fetching the file failed after access was granted (best-effort)
+ * - started: the file source responded and streaming is about to begin. Fails
+ *   closed: if this row cannot be written, the file is not served (503).
  *
  * Flow:
  * 1. Browser calls this endpoint with { modelId }
@@ -124,6 +139,14 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 	// 2. Geo/VPN check on the server
 	const geo = await checkDownloadGeo(request);
 	if (!geo.allowed) {
+		await recordDownload({
+			userId,
+			modelId,
+			paymentId: null,
+			status: 'blocked',
+			failureReason: 'geo_blocked',
+			geo
+		});
 		return json(
 			{
 				error:
@@ -136,18 +159,25 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 	}
 
 	// 3. Require a completed purchase of this model
+	let paymentId: string;
 	try {
-		const purchased = await hasCompletedModelPurchase(userId, modelId);
-		if (!purchased) {
+		const purchase = await getCompletedModelPurchase(userId, modelId);
+		if (!purchase) {
 			return json(
 				{ error: 'You have not purchased this model.', reason: 'no_purchase' },
 				{ status: 403 }
 			);
 		}
+		paymentId = purchase.id;
 	} catch (error) {
 		console.error('[lbry-download] Purchase check failed:', error);
 		return json({ error: 'Failed to check purchase status' }, { status: 500 });
 	}
+
+	const recordStarted = (modelTitle: string | null, isMock = false) =>
+		recordDownload({ userId, modelId, modelTitle, paymentId, status: 'started', isMock, geo });
+	const recordFailed = (reason: DownloadFailureReason) =>
+		recordDownload({ userId, modelId, paymentId, status: 'failed', failureReason: reason, geo });
 
 	// DEV ONLY: serve a generated sample file instead of contacting LBRY.
 	// All access checks above still apply. `dev` is the constant `false` in production
@@ -155,6 +185,7 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 	// build output entirely (enforced by `npm run verify:build`).
 	if (dev && env.MOCK_LBRY_DOWNLOADS === 'true') {
 		const { createMockDownloadResponse } = await import('$lib/server/dev/mockDownload');
+		if (!(await recordStarted(null, true))) return recordFailedResponse();
 		return createMockDownloadResponse(modelId, `${sanitizeFileName(modelId)}-MOCK.zip`);
 	}
 
@@ -164,6 +195,7 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 	try {
 		({ uri: lbryUri, releaseName } = await resolveModelLbryUri(modelId, serverFetch));
 	} catch (error) {
+		await recordFailed('source_unavailable');
 		if (error instanceof ModelSourceError) {
 			return json({ error: error.message, reason: 'source_unavailable' }, { status: 502 });
 		}
@@ -171,13 +203,14 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 	}
 	if (!lbryUri.startsWith('lbry://')) {
 		console.error('[lbry-download] Resolved URI is not an lbry:// URI:', lbryUri);
+		await recordFailed('source_unavailable');
 		return json({ error: 'Could not resolve download for this model' }, { status: 502 });
 	}
 
 	const fileName = `${sanitizeFileName(releaseName || modelId)}.zip`;
 
-	// TODO(download-logging): insert into public.downloads here — user and model are
-	// verified at this point, before the file is fetched and streamed.
+	// Which step failed, for the failed row written in the catch below
+	let failureReason: DownloadFailureReason = 'lbry_error';
 
 	try {
 		console.log('[lbry-download] Downloading', { userId, modelId, lbryUri });
@@ -230,6 +263,7 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 
 			console.log('Proxied streaming URL:', streamingUrl);
 
+			failureReason = 'stream_error';
 			try {
 				// Fetch the file from the proxied streaming URL
 				// This SvelteKit server maintains the connection to LBRY, preventing
@@ -250,6 +284,12 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 
 				console.log('Successfully fetched from streaming URL, streaming to client...');
 
+				// Fail closed: no started row, no file
+				if (!(await recordStarted(releaseName))) {
+					await fileResponse.body?.cancel().catch(() => {});
+					return recordFailedResponse();
+				}
+
 				// Stream the file directly to the browser
 				// The browser will receive this as a download
 				return new Response(fileResponse.body, {
@@ -268,6 +308,7 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 
 		// Fallback to file path method
 		// Try multiple possible path fields
+		failureReason = 'file_missing';
 		const filePath =
 			result.download_path ||
 			result.file_name ||
@@ -293,6 +334,11 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 			const fileStats = await stat(filePath);
 			console.log('File size:', fileStats.size);
 
+			// Fail closed: no started row, no file (checked before any stream is opened)
+			if (!(await recordStarted(releaseName))) {
+				return recordFailedResponse();
+			}
+
 			// Stream the file to the user
 			const fileStream = createReadStream(filePath);
 
@@ -309,6 +355,7 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 		}
 	} catch (error) {
 		console.error('Error downloading from LBRY:', error);
+		await recordFailed(failureReason);
 		return json(
 			{ error: error instanceof Error ? error.message : 'Failed to download from LBRY server' },
 			{ status: 500 }

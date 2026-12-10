@@ -95,17 +95,6 @@
 			document.body.removeChild(a);
 
 			console.log('[Downloads] Download completed');
-
-			// Track download in project stats
-			try {
-				await fetch('/api/project-stats/track-download', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ projectId: modelId })
-				});
-			} catch (e) {
-				console.error('[Downloads] Failed to track download:', e);
-			}
 		} catch (error) {
 			console.error('[Downloads] Download error:', error);
 			const errorMessage = error instanceof Error ? error.message : 'Download failed';

@@ -10,17 +10,21 @@ const supabaseAdmin = createClient(PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KE
 });
 
 /**
- * Whether the user has a completed purchase of this specific model.
+ * The user's most recent completed purchase of this specific model, or null.
  * Throws if the database query fails, so callers can fail closed.
  */
-export async function hasCompletedModelPurchase(userId: string, modelId: string): Promise<boolean> {
+export async function getCompletedModelPurchase(
+	userId: string,
+	modelId: string
+): Promise<{ id: string } | null> {
 	const { data: purchase, error } = await supabaseAdmin
 		.from('payments')
-		.select('id, model_id')
+		.select('id')
 		.eq('user_id', userId)
 		.eq('model_id', modelId)
 		.eq('payment_type', 'model')
 		.eq('status', 'completed')
+		.order('created_at', { ascending: false })
 		.limit(1)
 		.single();
 
@@ -29,5 +33,13 @@ export async function hasCompletedModelPurchase(userId: string, modelId: string)
 		throw new Error(`Failed to check purchase status: ${error.message}`);
 	}
 
-	return Boolean(purchase);
+	return purchase ? { id: purchase.id } : null;
+}
+
+/**
+ * Whether the user has a completed purchase of this specific model.
+ * Throws if the database query fails, so callers can fail closed.
+ */
+export async function hasCompletedModelPurchase(userId: string, modelId: string): Promise<boolean> {
+	return (await getCompletedModelPurchase(userId, modelId)) !== null;
 }
