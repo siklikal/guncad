@@ -184,7 +184,11 @@ begin
   values (new.id, new.email);
   return new;
 end;
-$$ language plpgsql security definer;
+$$ language plpgsql security definer set search_path = public;
+
+-- Runs only as the trigger below; no API role needs to call it
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+grant execute on function public.handle_new_user() to service_role;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -386,12 +390,15 @@ comment on column public.user_likes.project_id is 'The LBRY project ID (e.g., "M
 -- ============================================================================
 -- HELPER FUNCTIONS
 -- ============================================================================
+-- All are SECURITY DEFINER: callable only by service_role (the server), never
+-- through the API with the anon or authenticated key. search_path is pinned.
 
 -- Atomic increment likes (upsert to avoid race conditions)
-create or replace function increment_likes(p_project_id text)
+create or replace function public.increment_likes(p_project_id text)
 returns void
 language plpgsql
 security definer
+set search_path = public
 as $$
 begin
   insert into project_stats (project_id, base_views, base_likes, our_views, our_likes, our_downloads)
@@ -403,11 +410,15 @@ begin
 end;
 $$;
 
+revoke execute on function public.increment_likes(text) from public, anon, authenticated;
+grant execute on function public.increment_likes(text) to service_role;
+
 -- Active subscription check
 create or replace function public.has_active_subscription(p_user_id uuid)
 returns boolean
 language plpgsql
 security definer
+set search_path = public
 as $$
 begin
   return exists (
@@ -420,11 +431,15 @@ begin
 end;
 $$;
 
+revoke execute on function public.has_active_subscription(uuid) from public, anon, authenticated;
+grant execute on function public.has_active_subscription(uuid) to service_role;
+
 -- The user's current active subscription, latest expiry first
 create or replace function public.get_active_subscription(p_user_id uuid)
 returns table(id uuid, status text, started_at timestamp with time zone, expires_at timestamp with time zone)
 language plpgsql
 security definer
+set search_path = public
 as $$
 begin
   return query
@@ -438,11 +453,15 @@ begin
 end;
 $$;
 
+revoke execute on function public.get_active_subscription(uuid) from public, anon, authenticated;
+grant execute on function public.get_active_subscription(uuid) to service_role;
+
 -- Atomic decrement likes
-create or replace function decrement_likes(p_project_id text)
+create or replace function public.decrement_likes(p_project_id text)
 returns void
 language plpgsql
 security definer
+set search_path = public
 as $$
 begin
   update project_stats
@@ -452,3 +471,6 @@ begin
   where project_id = p_project_id;
 end;
 $$;
+
+revoke execute on function public.decrement_likes(text) from public, anon, authenticated;
+grant execute on function public.decrement_likes(text) to service_role;
