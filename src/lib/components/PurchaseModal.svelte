@@ -45,10 +45,11 @@
 	let zipCode = $state(env.PUBLIC_ADN_TEST_CARD_ZIP_CODE || '');
 
 	// Account option state
-	type AccountOption = 'instant' | 'new_account' | 'existing_account';
-	let accountOption = $state<AccountOption>('instant');
+	// Every purchase must belong to an account so it can be re-downloaded and
+	// verified server-side; there is no guest checkout.
+	type AccountOption = 'new_account' | 'existing_account';
+	let accountOption = $state<AccountOption>('new_account');
 	let generatedAccountNumber = $state('');
-	let generatedUserId = $state('');
 	let generatingAccount = $state(false);
 	let accountGenerated = $state(false);
 	let existingAccountNumber = $state('');
@@ -81,9 +82,8 @@
 			expiryYear = '';
 			cardCode = '';
 			zipCode = '';
-			accountOption = 'instant';
+			accountOption = 'new_account';
 			generatedAccountNumber = '';
-			generatedUserId = '';
 			generatingAccount = false;
 			accountGenerated = false;
 			existingAccountNumber = '';
@@ -105,17 +105,20 @@
 			}
 
 			generatedAccountNumber = formatAccountNumber(result.data.accountNumber);
-			// We need the user_id — sign in immediately to get a session, then extract user_id
+			// Sign in immediately: the purchase is attached to this session server-side
 			const loginResult = await auth.signIn(result.data.accountNumber);
 			if (loginResult.error) {
 				error = 'Account created but failed to activate. Please save your number and try again.';
 				return;
 			}
 
-			// Fetch session to get user ID
+			// Confirm the session is active before allowing payment
 			const sessionRes = await fetch('/api/account/session');
 			const sessionData = await sessionRes.json();
-			generatedUserId = sessionData.user?.id || '';
+			if (!sessionData.user?.id) {
+				error = 'Account created but failed to activate. Please save your number and try again.';
+				return;
+			}
 
 			accountGenerated = true;
 		} catch (err) {
@@ -142,8 +145,6 @@
 		error = '';
 
 		try {
-			let existingUserId: string | undefined;
-
 			// If logged in, use the session user's ID directly
 			if (isLoggedIn) {
 				// Skip account option logic — purchase saves to current account
@@ -169,8 +170,6 @@
 					processing = false;
 					return;
 				}
-
-				existingUserId = validateData.userId;
 			}
 
 			// Step 1: Prepare card data for Accept.js tokenization
@@ -201,7 +200,9 @@
 
 			console.log('[Payment] Tokenization successful, processing payment...');
 
-			// Step 3: Build payment body based on account option
+			// Step 3: Build payment body. The server decides which account is charged:
+			// the logged-in session (logged-in and new-account buyers), or the
+			// account number entered for the existing-account option.
 			const paymentBody: Record<string, any> = {
 				opaqueDataDescriptor: tokenResponse.opaqueData.dataDescriptor,
 				opaqueDataValue: tokenResponse.opaqueData.dataValue,
@@ -212,14 +213,8 @@
 				zipCode: zipCode
 			};
 
-			if (isLoggedIn) {
-				paymentBody.userId = $user!.id;
-			} else if (accountOption === 'instant') {
-				paymentBody.guestPurchase = true;
-			} else if (accountOption === 'new_account') {
-				paymentBody.userId = generatedUserId;
-			} else if (accountOption === 'existing_account') {
-				paymentBody.userId = existingUserId;
+			if (!isLoggedIn && accountOption === 'existing_account') {
+				paymentBody.accountNumber = normalizeAccountNumber(existingAccountNumber);
 			}
 
 			// Step 4: Send tokenized payment data to our server
@@ -479,30 +474,7 @@
 							<div class="space-y-3 border-t border-neutral-700 pt-4">
 								<p class="text-sm font-medium text-neutral-300">Download Option</p>
 
-								<!-- Option 1: Instant download only -->
-								<label
-									class="flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors {accountOption ===
-									'instant'
-										? 'border-blue-600 bg-blue-600/10'
-										: 'border-neutral-700 hover:border-neutral-600'}"
-								>
-									<input
-										type="radio"
-										name="accountOption"
-										value="instant"
-										bind:group={accountOption}
-										disabled={processing}
-										class="mt-0.5 accent-blue-600"
-									/>
-									<div>
-										<p class="text-sm font-medium">Instant download only</p>
-										<p class="text-xs text-neutral-400">
-											No account needed. Purchase cannot be recovered.
-										</p>
-									</div>
-								</label>
-
-								<!-- Option 2: Save to new account -->
+								<!-- Option 1: Save to new account -->
 								<label
 									class="flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors {accountOption ===
 									'new_account'
@@ -544,7 +516,7 @@
 									</div>
 								{/if}
 
-								<!-- Option 3: Use existing account -->
+								<!-- Option 2: Use existing account -->
 								<label
 									class="flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors {accountOption ===
 									'existing_account'

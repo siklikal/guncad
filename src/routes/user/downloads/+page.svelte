@@ -56,14 +56,6 @@
 		}).format(amount);
 	}
 
-	function decodeClaimId(value: string): string {
-		try {
-			return decodeURIComponent(value);
-		} catch {
-			return value;
-		}
-	}
-
 	async function handleDownload(modelId: string, modelTitle: string) {
 		if (downloadingModel) return; // Prevent multiple simultaneous downloads
 
@@ -72,23 +64,17 @@
 		try {
 			console.log('[Downloads] Starting download for:', modelId);
 
-			// Construct the canonical LBRY URL
-			const canonicalUrl = `lbry://${decodeClaimId(modelId)}`;
-
-			// Use the LBRY download endpoint
+			// The server checks login, geo and purchase, and resolves the LBRY URI itself
 			const response = await fetch('/api/lbry-download', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'
 				},
-				body: JSON.stringify({
-					uri: canonicalUrl,
-					fileName: `${modelTitle}.zip`
-				})
+				body: JSON.stringify({ modelId })
 			});
 
 			if (!response.ok) {
-				const errorData = await response.json();
+				const errorData = await response.json().catch(() => ({}));
 				throw new Error(errorData.error || 'Download failed');
 			}
 

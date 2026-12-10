@@ -1,4 +1,5 @@
 import { IPGEOLOCATION_API_KEY } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 
 // US states where purchases are blocked
 const BLOCKED_STATES = [
@@ -11,7 +12,7 @@ const BLOCKED_STATES = [
 	'District of Columbia'
 ];
 
-interface GeoResult {
+export interface GeoResult {
 	allowed: boolean;
 	reason?: string;
 	ip?: string;
@@ -270,4 +271,24 @@ export function getClientIp(request: Request): string {
 		request.headers.get('cf-connecting-ip') ||
 		'127.0.0.1'
 	);
+}
+
+/**
+ * Geo/VPN check for a request, honoring BYPASS_GEO_CHECK.
+ * Shared by /api/geo-check (browser precheck) and /api/lbry-download (enforcement).
+ */
+export async function checkDownloadGeo(
+	request: Request
+): Promise<GeoResult | { allowed: true; debug: { bypassed: true; reason: string } }> {
+	if (env.BYPASS_GEO_CHECK === 'true') {
+		return {
+			allowed: true,
+			debug: {
+				bypassed: true,
+				reason: 'BYPASS_GEO_CHECK is enabled'
+			}
+		};
+	}
+
+	return checkGeoPurchase(getClientIp(request));
 }

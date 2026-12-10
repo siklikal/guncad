@@ -186,6 +186,26 @@ Body: { "claimNames": ["Hello-Kitty-Beta-1:7"] }
 
 Resolves LBRY claim names to get detailed project info including creator metadata and file details.
 
+### LBRY Download
+
+```
+POST /api/lbry-download
+Body: { "modelId": "Hello-Kitty-Beta-1:7" }
+```
+
+Streams the model's file back as an attachment. The server enforces everything itself, in this order:
+
+1. A logged-in session is required (`401`, `reason: "not_authenticated"`)
+2. Geo/VPN check, skipped when `BYPASS_GEO_CHECK=true` (`403`, `reason: "geo_blocked"`)
+3. A completed purchase of this model in `payments` (`403`, `reason: "no_purchase"`)
+
+The LBRY URI and filename are looked up on the server from the model ID. The browser never sends a URI:
+
+1. The GCI release's `lbry://` link (URL-decoded)
+2. Fallback: a full 40-character claim ID is resolved with LBRY `claim_search` to its permanent URL (`lbry://name#claimid`); a claim name such as `Name:1` becomes `lbry://Name:1`. If no valid address can be found, the endpoint returns `502` with `reason: "source_unavailable"`.
+
+**Development mock:** with `MOCK_LBRY_DOWNLOADS=true` in `.env` and `npm run dev`, the endpoint serves a small generated sample zip (header `X-Mock-Download: true`) instead of contacting LBRY. All access checks still apply. It can't activate in a production build: the code is gated on SvelteKit's build-time `dev` flag and removed from `build/`, and `npm run verify:build` (run in CI) fails if any of it is present.
+
 ---
 
 ## Payment System
@@ -196,9 +216,9 @@ Payments use Authorize.Net with Accept.js for PCI-compliant client-side card tok
 
 1. User clicks Download on a model
 2. App checks entitlement (active subscription or prior purchase)
-3. If no entitlement, shows payment modal
+3. If no entitlement, shows payment modal. Every purchase is tied to an account: the logged-in account, a newly created account, or an existing account number (there is no guest checkout)
 4. Accept.js tokenizes card data client-side → returns `opaqueData`
-5. Server charges via Authorize.Net API
+5. Server verifies the buyer (session, or account number checked server-side; any user ID sent by the browser is ignored), then charges via Authorize.Net API
 6. Server creates subscription/payment records in Supabase
 7. Download proceeds
 
@@ -232,7 +252,7 @@ src/
     api/              # API endpoints
       releases/       # Proxy to GCI releases API
       lbry-resolve/   # LBRY claim resolution
-      lbry-download/  # File download proxy
+      lbry-download/  # Gated file download proxy (login + geo + purchase)
       spotlight/      # Homepage spotlight data
       project-stats/  # View/like/download tracking
       process-payment/# Authorize.Net payment processing

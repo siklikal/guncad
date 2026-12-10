@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "vite dev --host",
 		"build": "vite build",
+		"verify:build": "node scripts/verify-build.js",
 		"start": "node build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",

@@ -13,6 +13,7 @@ import {
 import { createClient } from '@supabase/supabase-js';
 import { checkGeoPurchase, getClientIp } from '$lib/server/geoCheck';
 import { env } from '$env/dynamic/private';
+import { findActiveAccount } from '$lib/server/accountAuth';
 
 interface PaymentRequest {
 	opaqueDataDescriptor: string;
@@ -22,8 +23,8 @@ interface PaymentRequest {
 	firstName: string;
 	lastName: string;
 	zipCode: string;
-	guestPurchase?: boolean;
-	userId?: string;
+	/** Only for buyers without a session (existing-account option). */
+	accountNumber?: string;
 }
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -38,23 +39,30 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			firstName,
 			lastName,
 			zipCode,
-			guestPurchase,
-			userId: providedUserId
+			accountNumber
 		}: PaymentRequest = await request.json();
 
-		// Determine the user ID for this payment
-		let paymentUserId: string | null = null;
-		if (guestPurchase) {
-			// Guest purchase — no user association
-			paymentUserId = null;
-		} else if (providedUserId) {
-			// Explicit user ID (new account or existing account option)
-			paymentUserId = providedUserId;
-		} else if (session?.user) {
-			// Logged-in user (legacy flow)
+		// Every payment must belong to a verified account; there is no guest checkout.
+		// The account comes from the session, or from an account number checked here.
+		// A user ID sent by the browser is never trusted.
+		let paymentUserId: string;
+		if (session?.user) {
 			paymentUserId = session.user.id;
+		} else if (accountNumber) {
+			const account = await findActiveAccount(accountNumber);
+			if (!account.ok) {
+				const error =
+					account.reason === 'inactive'
+						? 'This account is not active yet.'
+						: 'Account not found. Check your account number and try again.';
+				return json({ success: false, error }, { status: 401 });
+			}
+			paymentUserId = account.userId;
 		} else {
-			return json({ error: 'Unauthorized' }, { status: 401 });
+			return json(
+				{ success: false, error: 'Please log in or choose an account for this purchase.' },
+				{ status: 401 }
+			);
 		}
 
 		// Geo-restriction safety net
