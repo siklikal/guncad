@@ -6,7 +6,7 @@ import { stat } from 'fs/promises';
 import { access } from 'fs/promises';
 import { checkDownloadGeo } from '$lib/server/geoCheck';
 import { hasCompletedModelPurchase } from '$lib/server/entitlement';
-import { resolveModelLbryUri } from '$lib/server/gciRelease';
+import { ModelSourceError, resolveModelLbryUri } from '$lib/server/gciRelease';
 
 interface LBRYDownloadParams {
 	modelId?: unknown;
@@ -148,7 +148,16 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 	}
 
 	// 4. Resolve the LBRY URI on the server from the model ID
-	const { uri: lbryUri, releaseName } = await resolveModelLbryUri(modelId, serverFetch);
+	let lbryUri: string;
+	let releaseName: string | null;
+	try {
+		({ uri: lbryUri, releaseName } = await resolveModelLbryUri(modelId, serverFetch));
+	} catch (error) {
+		if (error instanceof ModelSourceError) {
+			return json({ error: error.message, reason: 'source_unavailable' }, { status: 502 });
+		}
+		throw error;
+	}
 	if (!lbryUri.startsWith('lbry://')) {
 		console.error('[lbry-download] Resolved URI is not an lbry:// URI:', lbryUri);
 		return json({ error: 'Could not resolve download for this model' }, { status: 502 });

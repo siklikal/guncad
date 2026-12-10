@@ -2,6 +2,8 @@
  * GunCAD Index (GCI) release lookups, server-side only.
  */
 
+import { findStreamByClaimId, isClaimId } from '$lib/server/lbryClient';
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type GciRelease = any;
 
@@ -59,22 +61,60 @@ export function decodeLbryUri(uri: string): string {
 	}
 }
 
+/** Raised when a model's LBRY address can't be determined; the message is safe to show users. */
+export class ModelSourceError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = 'ModelSourceError';
+	}
+}
+
 /**
  * Resolve the LBRY URI to download for a model ID, on the server.
- * Uses the GCI release's lbry:// link; falls back to lbry://{modelId} if GCI
- * is unavailable or lists no lbry link (same fallback the pages used before).
+ *
+ * 1. The GCI release's lbry:// link (decoded).
+ * 2. Fallback when GCI is unavailable or lists no link:
+ *    - a full 40-character claim ID is looked up with LBRY claim_search to get its
+ *      permanent URL (lbry://name#claimid), since "lbry://<claim id>" is not a valid address;
+ *    - a claim name such as "Name:1" is used as lbry://Name:1, as before.
+ *
+ * Throws ModelSourceError if no valid address can be found.
  */
 export async function resolveModelLbryUri(
 	modelId: string,
 	serverFetch: typeof fetch = fetch
 ): Promise<{ uri: string; releaseName: string | null }> {
+	let releaseName: string | null = null;
+
 	try {
 		const release = await fetchGciRelease(modelId, serverFetch);
+		releaseName = typeof release?.name === 'string' ? release.name : null;
 		const lbryUrl = decodeLbryUri(getReleaseLbryUrl(release));
-		const releaseName = typeof release?.name === 'string' ? release.name : null;
-		return { uri: lbryUrl || `lbry://${modelId}`, releaseName };
+		if (lbryUrl.startsWith('lbry://')) {
+			return { uri: lbryUrl, releaseName };
+		}
+		console.warn(`[gci] No usable lbry:// link for ${modelId}; using fallback`);
 	} catch (error) {
-		console.warn(`[gci] Falling back to lbry://${modelId}:`, error);
-		return { uri: `lbry://${modelId}`, releaseName: null };
+		console.warn(`[gci] Lookup failed for ${modelId}; using fallback:`, error);
 	}
+
+	if (!isClaimId(modelId)) {
+		return { uri: `lbry://${modelId}`, releaseName };
+	}
+
+	let stream: Awaited<ReturnType<typeof findStreamByClaimId>>;
+	try {
+		stream = await findStreamByClaimId(modelId);
+	} catch (error) {
+		console.error(`[lbry] claim_search failed for ${modelId}:`, error);
+		throw new ModelSourceError(
+			'The download source is unavailable right now. Please try again later.'
+		);
+	}
+
+	if (!stream) {
+		throw new ModelSourceError('This model could not be found on LBRY.');
+	}
+
+	return { uri: stream.uri, releaseName: releaseName || stream.title };
 }
