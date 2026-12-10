@@ -53,3 +53,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Verify no dev-only code in build
+        run: npm run verify:build

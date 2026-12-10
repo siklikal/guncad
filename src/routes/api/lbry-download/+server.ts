@@ -1,6 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { LBRY_SERVER_URL } from '$env/static/private';
+import { env } from '$env/dynamic/private';
+import { dev } from '$app/environment';
 import { createReadStream } from 'fs';
 import { stat } from 'fs/promises';
 import { access } from 'fs/promises';
@@ -145,6 +147,15 @@ export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch
 	} catch (error) {
 		console.error('[lbry-download] Purchase check failed:', error);
 		return json({ error: 'Failed to check purchase status' }, { status: 500 });
+	}
+
+	// DEV ONLY: serve a generated sample file instead of contacting LBRY.
+	// All access checks above still apply. `dev` is the constant `false` in production
+	// builds, so this branch and the dynamically imported module are removed from the
+	// build output entirely (enforced by `npm run verify:build`).
+	if (dev && env.MOCK_LBRY_DOWNLOADS === 'true') {
+		const { createMockDownloadResponse } = await import('$lib/server/dev/mockDownload');
+		return createMockDownloadResponse(modelId, `${sanitizeFileName(modelId)}-MOCK.zip`);
 	}
 
 	// 4. Resolve the LBRY URI on the server from the model ID

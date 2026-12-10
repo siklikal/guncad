@@ -199,7 +199,12 @@ Streams the model's file back as an attachment. The server enforces everything i
 2. Geo/VPN check, skipped when `BYPASS_GEO_CHECK=true` (`403`, `reason: "geo_blocked"`)
 3. A completed purchase of this model in `payments` (`403`, `reason: "no_purchase"`)
 
-The LBRY URI and filename are looked up on the server from the model ID (GCI release `lbry://` link, falling back to `lbry://{modelId}`). The browser never sends a URI.
+The LBRY URI and filename are looked up on the server from the model ID. The browser never sends a URI:
+
+1. The GCI release's `lbry://` link (URL-decoded)
+2. Fallback: a full 40-character claim ID is resolved with LBRY `claim_search` to its permanent URL (`lbry://name#claimid`); a claim name such as `Name:1` becomes `lbry://Name:1`. If no valid address can be found, the endpoint returns `502` with `reason: "source_unavailable"`.
+
+**Development mock:** with `MOCK_LBRY_DOWNLOADS=true` in `.env` and `npm run dev`, the endpoint serves a small generated sample zip (header `X-Mock-Download: true`) instead of contacting LBRY. All access checks still apply. It can't activate in a production build: the code is gated on SvelteKit's build-time `dev` flag and removed from `build/`, and `npm run verify:build` (run in CI) fails if any of it is present.
 
 ---
 
