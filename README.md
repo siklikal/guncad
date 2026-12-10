@@ -186,6 +186,21 @@ Body: { "claimNames": ["Hello-Kitty-Beta-1:7"] }
 
 Resolves LBRY claim names to get detailed project info including creator metadata and file details.
 
+### LBRY Download
+
+```
+POST /api/lbry-download
+Body: { "modelId": "Hello-Kitty-Beta-1:7" }
+```
+
+Streams the model's file back as an attachment. The server enforces everything itself, in this order:
+
+1. A logged-in session is required (`401`, `reason: "not_authenticated"`)
+2. Geo/VPN check, skipped when `BYPASS_GEO_CHECK=true` (`403`, `reason: "geo_blocked"`)
+3. A completed purchase of this model in `payments` (`403`, `reason: "no_purchase"`)
+
+The LBRY URI and filename are looked up on the server from the model ID (GCI release `lbry://` link, falling back to `lbry://{modelId}`). The browser never sends a URI.
+
 ---
 
 ## Payment System
@@ -232,7 +247,7 @@ src/
     api/              # API endpoints
       releases/       # Proxy to GCI releases API
       lbry-resolve/   # LBRY claim resolution
-      lbry-download/  # File download proxy
+      lbry-download/  # Gated file download proxy (login + geo + purchase)
       spotlight/      # Homepage spotlight data
       project-stats/  # View/like/download tracking
       process-payment/# Authorize.Net payment processing

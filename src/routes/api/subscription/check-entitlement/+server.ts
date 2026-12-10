@@ -1,15 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { createClient } from '@supabase/supabase-js';
-import { PUBLIC_SUPABASE_URL } from '$env/static/public';
-import { SUPABASE_SERVICE_ROLE_KEY } from '$env/static/private';
-
-const supabaseAdmin = createClient(PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-	auth: {
-		autoRefreshToken: false,
-		persistSession: false
-	}
-});
+import { hasCompletedModelPurchase } from '$lib/server/entitlement';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	try {
@@ -31,25 +22,15 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			);
 		}
 
-		const user = session.user;
-
-		// Check if user previously purchased this specific model
-		const { data: purchase, error: purchaseError } = await supabaseAdmin
-			.from('payments')
-			.select('id, model_id')
-			.eq('user_id', user.id)
-			.eq('model_id', modelId)
-			.eq('payment_type', 'model')
-			.eq('status', 'completed')
-			.limit(1)
-			.single();
-
-		if (purchaseError && purchaseError.code !== 'PGRST116') {
+		let purchased: boolean;
+		try {
+			purchased = await hasCompletedModelPurchase(session.user.id, modelId);
+		} catch (purchaseError) {
 			console.error('Error checking model purchase:', purchaseError);
 			return json({ error: 'Failed to check purchase status' }, { status: 500 });
 		}
 
-		if (purchase) {
+		if (purchased) {
 			return json({
 				canDownload: true,
 				reason: 'purchased'

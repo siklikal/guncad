@@ -363,7 +363,8 @@
 	 * This function downloads files from LBRY by proxying through our SvelteKit server.
 	 *
 	 * Flow:
-	 * 1. Call /api/lbry-download with the LBRY URI and desired filename
+	 * 1. Call /api/lbry-download with the model ID; the server checks login, geo and
+	 *    purchase, and looks up the LBRY URI and filename itself
 	 * 2. Server fetches from LBRY streaming server (maintaining persistent connection)
 	 * 3. Server streams the file back to browser
 	 * 4. Browser receives as blob and triggers download via temporary <a> element
@@ -387,13 +388,22 @@
 					'Content-Type': 'application/json'
 				},
 				body: JSON.stringify({
-					uri: project.canonicalUrl,
-					fileName: project.source?.name || `${project.id}.zip`
+					modelId: project.id
 				})
 			});
 
 			if (!response.ok) {
-				const errorData = await response.json();
+				const errorData = await response.json().catch(() => ({}));
+
+				// Server-side geo/VPN check failed: show the same modal as the precheck
+				if (response.status === 403 && errorData.reason === 'geo_blocked') {
+					securityBlockReason =
+						errorData.error || 'Download is not available from your current network or location.';
+					showSecurityBlockedModal = true;
+					hapticTrigger('error');
+					return;
+				}
+
 				throw new Error(errorData.error || 'Failed to download file');
 			}
 

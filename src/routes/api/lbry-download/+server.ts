@@ -4,20 +4,36 @@ import { LBRY_SERVER_URL } from '$env/static/private';
 import { createReadStream } from 'fs';
 import { stat } from 'fs/promises';
 import { access } from 'fs/promises';
+import { checkDownloadGeo } from '$lib/server/geoCheck';
+import { hasCompletedModelPurchase } from '$lib/server/entitlement';
+import { resolveModelLbryUri } from '$lib/server/gciRelease';
 
 interface LBRYDownloadParams {
-	uri: string;
-	fileName: string;
+	modelId?: unknown;
 }
 
-function normalizeLbryUri(uri: string): string {
-	if (!uri.startsWith('lbry://')) return uri;
+/**
+ * Model IDs are LBRY claim names with an optional claim-id prefix, e.g. "AFG_Decker380:c".
+ * Rejects anything that could change the URI's meaning: schemes, paths, '#', query
+ * characters, whitespace and LBRY-reserved characters.
+ */
+const MODEL_ID_PATTERN = /^[^\s/\\:#?&=@$%;"'<>{}|^~[\]`,*]{1,255}(?::[0-9a-fA-F]{1,40})?$/;
 
-	try {
-		return decodeURIComponent(uri);
-	} catch {
-		return uri;
-	}
+function isValidModelId(value: unknown): value is string {
+	return typeof value === 'string' && MODEL_ID_PATTERN.test(value);
+}
+
+/** Make a value safe to put inside Content-Disposition's quoted filename. */
+function sanitizeFileName(name: string): string {
+	const cleaned = name
+		.replace(/[\r\n"\\/]/g, '')
+		// Header values must be ASCII; drop control chars and replace non-ASCII
+		// eslint-disable-next-line no-control-regex
+		.replace(/[\x00-\x1f\x7f]/g, '')
+		.replace(/[^\x20-\x7e]/g, '_')
+		.trim()
+		.slice(0, 200);
+	return cleaned || 'download';
 }
 
 // Helper function to wait for file to be fully downloaded
@@ -52,8 +68,15 @@ async function waitForFile(filePath: string, maxWaitTime = 60000): Promise<void>
  * This endpoint handles downloading files from LBRY by acting as a proxy between
  * the browser and LBRY's streaming server.
  *
+ * Access checks, all enforced here (the browser prechecks are only for UX):
+ * 1. Logged-in session required (401)
+ * 2. Geo/VPN check, honoring BYPASS_GEO_CHECK (403, reason: geo_blocked)
+ * 3. Completed purchase of this model in payments (403, reason: no_purchase)
+ * 4. The LBRY URI is resolved on the server from the model ID; the browser
+ *    never supplies a URI or filename.
+ *
  * Flow:
- * 1. Browser calls this endpoint with LBRY URI and desired filename
+ * 1. Browser calls this endpoint with { modelId }
  * 2. This endpoint calls LBRY daemon's `get` method with save_file: false
  * 3. LBRY returns a streaming URL (http://localhost:5280/stream/{hash})
  * 4. We convert it to use our nginx proxy (https://lbry.wild1.net/lbry-stream/{hash})
@@ -73,16 +96,71 @@ async function waitForFile(filePath: string, maxWaitTime = 60000): Promise<void>
  *   ...
  * }
  */
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, locals, fetch: serverFetch }) => {
+	// 1. Require a logged-in session
+	const userId = locals.session?.user?.id;
+	if (!userId) {
+		return json(
+			{ error: 'Please log in to download this model.', reason: 'not_authenticated' },
+			{ status: 401 }
+		);
+	}
+
+	// Validate input before the (paid) geo lookup
+	let body: LBRYDownloadParams;
 	try {
-		const { uri, fileName }: LBRYDownloadParams = await request.json();
-		const normalizedUri = normalizeLbryUri(uri);
+		body = await request.json();
+	} catch {
+		return json({ error: 'Invalid request body' }, { status: 400 });
+	}
 
-		if (!uri || !fileName) {
-			return json({ error: 'Invalid request: uri and fileName required' }, { status: 400 });
+	const modelId = body?.modelId;
+	if (!isValidModelId(modelId)) {
+		return json({ error: 'Invalid request: a valid modelId is required' }, { status: 400 });
+	}
+
+	// 2. Geo/VPN check on the server
+	const geo = await checkDownloadGeo(request);
+	if (!geo.allowed) {
+		return json(
+			{
+				error:
+					('reason' in geo && geo.reason) ||
+					'Download is not available from your current network or location.',
+				reason: 'geo_blocked'
+			},
+			{ status: 403 }
+		);
+	}
+
+	// 3. Require a completed purchase of this model
+	try {
+		const purchased = await hasCompletedModelPurchase(userId, modelId);
+		if (!purchased) {
+			return json(
+				{ error: 'You have not purchased this model.', reason: 'no_purchase' },
+				{ status: 403 }
+			);
 		}
+	} catch (error) {
+		console.error('[lbry-download] Purchase check failed:', error);
+		return json({ error: 'Failed to check purchase status' }, { status: 500 });
+	}
 
-		console.log('Downloading file from LBRY:', normalizedUri);
+	// 4. Resolve the LBRY URI on the server from the model ID
+	const { uri: lbryUri, releaseName } = await resolveModelLbryUri(modelId, serverFetch);
+	if (!lbryUri.startsWith('lbry://')) {
+		console.error('[lbry-download] Resolved URI is not an lbry:// URI:', lbryUri);
+		return json({ error: 'Could not resolve download for this model' }, { status: 502 });
+	}
+
+	const fileName = `${sanitizeFileName(releaseName || modelId)}.zip`;
+
+	// TODO(download-logging): insert into public.downloads here — user and model are
+	// verified at this point, before the file is fetched and streamed.
+
+	try {
+		console.log('[lbry-download] Downloading', { userId, modelId, lbryUri });
 
 		// Call LBRY's get method to download the file
 		// CRITICAL: Use save_file: false to enable streaming mode
@@ -96,7 +174,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			body: JSON.stringify({
 				method: 'get',
 				params: {
-					uri: normalizedUri,
+					uri: lbryUri,
 					save_file: false
 				}
 			})
@@ -107,7 +185,6 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		const data = await response.json();
-		console.log('LBRY get response:', JSON.stringify(data, null, 2));
 
 		if (data.error) {
 			throw new Error(data.error.message || 'LBRY download failed');
@@ -178,7 +255,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			(result.blobs_in_stream && result.blobs_in_stream[0]?.download_path);
 
 		if (!filePath) {
-			console.error('No file path found in result:', result);
+			console.error('[lbry-download] No file path found in LBRY result');
 			throw new Error('Could not determine file path from LBRY response');
 		}
 
@@ -208,7 +285,6 @@ export const POST: RequestHandler = async ({ request }) => {
 			});
 		} catch {
 			console.error('File not found at path:', filePath);
-			console.error('Full LBRY result:', result);
 			throw new Error(`File not found at expected path: ${filePath}`);
 		}
 	} catch (error) {
