@@ -46,7 +46,7 @@
 		}
 	}
 
-	const badgeConfig = getBadgeConfig(badge);
+	const badgeConfig = $derived(getBadgeConfig(badge));
 </script>
 
 <div class="rounded-lg">
