@@ -17,7 +17,7 @@ create table if not exists public.payments (
   amount decimal(10,2) not null,
   currency text default 'USD',
   status text not null check (status in ('pending', 'completed', 'failed', 'refunded')),
-  payment_type text not null check (payment_type in ('model')),
+  payment_type text not null check (payment_type in ('subscription', 'model')),
   authorize_net_transaction_id text,
   authorize_net_response_code text,
   authorize_net_auth_code text,
@@ -46,7 +46,7 @@ create policy "Service role can manage all payments"
   using (auth.role() = 'service_role');
 
 comment on table public.payments is 'Audit log of all payment transactions via Authorize.Net';
-comment on column public.payments.payment_type is 'model = one-time model purchase';
+comment on column public.payments.payment_type is 'subscription = subscription payment, model = one-time model purchase';
 comment on column public.payments.status is 'pending = processing, completed = charged successfully, failed = declined, refunded = money returned';
 comment on column public.payments.authorize_net_transaction_id is 'Authorize.Net transaction ID. No unique constraint for sandbox testing (sandbox returns 0 for all test transactions). In production, these will naturally be unique.';
 
