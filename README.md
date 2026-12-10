@@ -211,9 +211,9 @@ Payments use Authorize.Net with Accept.js for PCI-compliant client-side card tok
 
 1. User clicks Download on a model
 2. App checks entitlement (active subscription or prior purchase)
-3. If no entitlement, shows payment modal
+3. If no entitlement, shows payment modal. Every purchase is tied to an account: the logged-in account, a newly created account, or an existing account number (there is no guest checkout)
 4. Accept.js tokenizes card data client-side → returns `opaqueData`
-5. Server charges via Authorize.Net API
+5. Server verifies the buyer (session, or account number checked server-side; any user ID sent by the browser is ignored), then charges via Authorize.Net API
 6. Server creates subscription/payment records in Supabase
 7. Download proceeds
 
