@@ -16,7 +16,9 @@
 				Permission is granted to temporarily download one copy of the materials on Guncad for
 				personal, non-commercial transitory viewing only.
 			</p>
-			<p class="mb-4 text-neutral-300">This license shall automatically terminate if you violate any of these restrictions.</p>
+			<p class="mb-4 text-neutral-300">
+				This license shall automatically terminate if you violate any of these restrictions.
+			</p>
 		</section>
 
 		<section class="mb-8">
@@ -54,17 +56,16 @@
 			<h2 class="mb-4 text-2xl font-semibold">6. Limitations</h2>
 			<p class="mb-4 text-neutral-300">
 				In no event shall Guncad or its suppliers be liable for any damages (including, without
-				limitation, damages for loss of data or profit, or due to business interruption) arising
-				out of the use or inability to use the materials on Guncad.
+				limitation, damages for loss of data or profit, or due to business interruption) arising out
+				of the use or inability to use the materials on Guncad.
 			</p>
 		</section>
 
 		<section class="mb-8">
 			<h2 class="mb-4 text-2xl font-semibold">7. Modifications</h2>
 			<p class="mb-4 text-neutral-300">
-				Guncad may revise these terms of service at any time without notice. By using this
-				website, you are agreeing to be bound by the then current version of these terms of
-				service.
+				Guncad may revise these terms of service at any time without notice. By using this website,
+				you are agreeing to be bound by the then current version of these terms of service.
 			</p>
 		</section>
 

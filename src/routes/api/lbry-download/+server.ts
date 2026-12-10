@@ -146,7 +146,9 @@ export const POST: RequestHandler = async ({ request }) => {
 				console.log('Streaming URL response status:', fileResponse.status);
 
 				if (!fileResponse.ok) {
-					throw new Error(`Streaming URL returned ${fileResponse.status}: ${fileResponse.statusText}`);
+					throw new Error(
+						`Streaming URL returned ${fileResponse.status}: ${fileResponse.statusText}`
+					);
 				}
 
 				console.log('Successfully fetched from streaming URL, streaming to client...');
@@ -161,7 +163,9 @@ export const POST: RequestHandler = async ({ request }) => {
 				});
 			} catch (streamError) {
 				console.error('Streaming URL failed with error:', streamError);
-				throw new Error(`Failed to download via streaming URL: ${streamError instanceof Error ? streamError.message : 'Unknown error'}`);
+				throw new Error(
+					`Failed to download via streaming URL: ${streamError instanceof Error ? streamError.message : 'Unknown error'}`
+				);
 			}
 		}
 
@@ -202,7 +206,7 @@ export const POST: RequestHandler = async ({ request }) => {
 					'Content-Length': fileStats.size.toString()
 				}
 			});
-		} catch (err) {
+		} catch {
 			console.error('File not found at path:', filePath);
 			console.error('Full LBRY result:', result);
 			throw new Error(`File not found at expected path: ${filePath}`);

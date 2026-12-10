@@ -1,4 +1,3 @@
-// @ts-ignore — web-haptics lacks type declarations
 import { createWebHaptics } from 'web-haptics/svelte';
 import type { Action } from 'svelte/action';
 

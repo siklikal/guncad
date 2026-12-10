@@ -28,7 +28,8 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 		publicEnv.PUBLIC_MEILISEARCH_SEARCH_KEY ||
 		privateEnv.MEILISEARCH_SEARCH_KEY ||
 		privateEnv.MEILISEARCH_MASTER_KEY;
-	const indexUid = privateEnv.MEILISEARCH_INDEX_UID || publicEnv.PUBLIC_MEILISEARCH_INDEX_UID || 'releases';
+	const indexUid =
+		privateEnv.MEILISEARCH_INDEX_UID || publicEnv.PUBLIC_MEILISEARCH_INDEX_UID || 'releases';
 
 	const missing: string[] = [];
 	if (!meiliUrl) missing.push('PUBLIC_MEILISEARCH_URL or MEILISEARCH_URL');
@@ -66,7 +67,11 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 
 		if (!response.ok) {
 			const message = await response.text();
-			console.error('[API /api/meili-search] Meilisearch error:', response.status, message.slice(0, 500));
+			console.error(
+				'[API /api/meili-search] Meilisearch error:',
+				response.status,
+				message.slice(0, 500)
+			);
 			return json({ error: 'Meilisearch request failed' }, { status: response.status });
 		}
 

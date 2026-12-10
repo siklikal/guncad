@@ -23,10 +23,9 @@
 		title: string;
 		items: Model[];
 		href?: string;
-		badge?: BadgeType; // section-level badge
 	}
 
-	let { title, items, href = '/collections', badge = null }: ModelSectionProps = $props();
+	let { title, items, href = '/collections' }: ModelSectionProps = $props();
 
 	function getVisibilityClass(index: number) {
 		if (index < 3) {
@@ -51,30 +50,31 @@
 			});
 		}
 	});
-
 </script>
 
 <div class="mt-10">
-	<a href={href} class="group inline-flex items-end gap-1.5">
+	<a {href} class="group inline-flex items-end gap-1.5">
 		<h2 class="text-2xl leading-none font-bold group-hover:text-blue-600">{title}</h2>
-		<div class="flex items-end group-hover:text-blue-600"><Fa icon={faChevronRight} class="text-xl" /></div>
+		<div class="flex items-end group-hover:text-blue-600">
+			<Fa icon={faChevronRight} class="text-xl" />
+		</div>
 	</a>
 </div>
 
-	<div
-		class="my-5 grid grid-cols-1 gap-4 sm:grid-cols-1 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-	>
-		{#each items as item, index}
-			<div class={getVisibilityClass(index)}>
-				<ModelCard
-					title={item.title}
-					image={item.image}
-					views={item.views}
-					likes={item.likes}
-					user={item.user}
-					badge={item.badge ?? null}
-					href={item.id ? `/details/${item.id}` : '/'}
-				/>
-			</div>
-		{/each}
-	</div>
+<div
+	class="my-5 grid grid-cols-1 gap-4 sm:grid-cols-1 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+>
+	{#each items as item, index (index)}
+		<div class={getVisibilityClass(index)}>
+			<ModelCard
+				title={item.title}
+				image={item.image}
+				views={item.views}
+				likes={item.likes}
+				user={item.user}
+				badge={item.badge ?? null}
+				href={item.id ? `/details/${item.id}` : '/'}
+			/>
+		</div>
+	{/each}
+</div>

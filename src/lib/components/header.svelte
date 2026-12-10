@@ -11,12 +11,14 @@
 	import SearchBarMeili from '$lib/components/SearchBarMeili.svelte';
 	import { haptic } from '$lib/haptics';
 
-	let loginUrl = $derived(`/login?redirect=${encodeURIComponent(page.url.pathname + page.url.search)}`);
+	let loginUrl = $derived(
+		`/login?redirect=${encodeURIComponent(page.url.pathname + page.url.search)}`
+	);
 
 	let mobileMenuOpen = $state(false);
 
 	async function handleLogout() {
-		const { error} = await auth.signOut();
+		const { error } = await auth.signOut();
 		if (!error) {
 			goto('/');
 		}
@@ -77,7 +79,10 @@
 							</DropdownMenu.Content>
 						</DropdownMenu.Root>
 					{:else}
-						<Button class="btn bg-blue-600 text-white hover:bg-blue-700" onclick={() => goto(loginUrl)}>Log In</Button>
+						<Button
+							class="btn bg-blue-600 text-white hover:bg-blue-700"
+							onclick={() => goto(loginUrl)}>Log In</Button
+						>
 					{/if}
 				</div>
 				<button

@@ -35,7 +35,8 @@ export const GET: RequestHandler = async ({ url: requestUrl, fetch }) => {
 			// Return fallback data with 200 so spotlights degrade gracefully
 			return json({
 				title: 'Unknown Title',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: spotlightUrl,
 				views: 0,
 				likes: 0,
@@ -50,7 +51,8 @@ export const GET: RequestHandler = async ({ url: requestUrl, fetch }) => {
 			console.warn(`[spotlight] No project data returned for type=${type}`);
 			return json({
 				title: 'Unknown Title',
-				image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+				image:
+					'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 				url: spotlightUrl,
 				views: 0,
 				likes: 0,
@@ -72,7 +74,8 @@ export const GET: RequestHandler = async ({ url: requestUrl, fetch }) => {
 		console.error(`[spotlight] Network error for type=${type}:`, message);
 		return json({
 			title: 'Unknown Title',
-			image: 'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
+			image:
+				'https://guncadindex.com/media/thumbnails/thumbnail-d06fa14f-ffb0-4224-a851-bf241e474500-768.webp',
 			url: spotlightUrl,
 			views: 0,
 			likes: 0,

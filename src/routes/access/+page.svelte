@@ -67,7 +67,7 @@
 						/>
 						<button
 							type="button"
-							class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+							class="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground"
 							onclick={() => (showPassword = !showPassword)}
 						>
 							{#if showPassword}

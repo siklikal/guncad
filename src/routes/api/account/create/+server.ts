@@ -46,7 +46,10 @@ export const POST: RequestHandler = async ({ request }) => {
 			});
 
 			if (createUserError || !createdUser?.user) {
-				return json({ error: createUserError?.message || 'Failed to create user' }, { status: 500 });
+				return json(
+					{ error: createUserError?.message || 'Failed to create user' },
+					{ status: 500 }
+				);
 			}
 
 			const userId = createdUser.user.id;
@@ -57,12 +60,10 @@ export const POST: RequestHandler = async ({ request }) => {
 				.update({ status: 'active', approved_at: new Date().toISOString() })
 				.eq('id', userId);
 
-			const { error: identityError } = await supabase
-				.from('account_identities')
-				.insert({
-					user_id: userId,
-					lookup_token: lookupToken
-				});
+			const { error: identityError } = await supabase.from('account_identities').insert({
+				user_id: userId,
+				lookup_token: lookupToken
+			});
 
 			if (identityError) {
 				// Cleanup auth user on collision/failure so we don't leave orphaned users.
@@ -83,7 +84,10 @@ export const POST: RequestHandler = async ({ request }) => {
 			return json({ success: true, accountNumber });
 		}
 
-		return json({ error: 'Failed to generate a unique account number. Please retry.' }, { status: 500 });
+		return json(
+			{ error: 'Failed to generate a unique account number. Please retry.' },
+			{ status: 500 }
+		);
 	} catch (error) {
 		console.error('[account/create] Error:', error);
 		return json({ error: 'Internal server error' }, { status: 500 });

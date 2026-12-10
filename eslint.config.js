@@ -24,7 +24,13 @@ export default defineConfig(
 		rules: {
 			// typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
 			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
-			'no-undef': 'off'
+			'no-undef': 'off',
+			// The app has no paths.base configured, so plain href/goto paths are already correct;
+			// wrapping every link in resolve() would add noise without changing behavior.
+			'svelte/no-navigation-without-resolve': 'off',
+			// Many API payloads (GCI, LBRY, Authorize.Net) are untyped today. Keep `any` visible as
+			// a warning to tighten over time rather than blocking CI on it.
+			'@typescript-eslint/no-explicit-any': 'warn'
 		}
 	},
 	{

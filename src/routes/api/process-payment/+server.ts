@@ -5,7 +5,11 @@ import {
 	ADN_API_ENDPOINT,
 	SUPABASE_SERVICE_ROLE_KEY
 } from '$env/static/private';
-import { PUBLIC_ADN_API_LOGIN_ID, PUBLIC_MODEL_PURCHASE_PRICE, PUBLIC_SUPABASE_URL } from '$env/static/public';
+import {
+	PUBLIC_ADN_API_LOGIN_ID,
+	PUBLIC_MODEL_PURCHASE_PRICE,
+	PUBLIC_SUPABASE_URL
+} from '$env/static/public';
 import { createClient } from '@supabase/supabase-js';
 import { checkGeoPurchase, getClientIp } from '$lib/server/geoCheck';
 import { env } from '$env/dynamic/private';
@@ -114,18 +118,21 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 				// Payment approved — record in Supabase
 				const supabase = createClient(PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-				const { data: insertData, error: dbError } = await supabase.from('payments').insert({
-					user_id: paymentUserId,
-					model_id: modelId,
-					amount: parseFloat(PUBLIC_MODEL_PURCHASE_PRICE),
-					currency: 'USD',
-					status: 'completed',
-					payment_type: 'model',
-					authorize_net_transaction_id: transactionResponse.transId,
-					authorize_net_response_code: transactionResponse.responseCode,
-					authorize_net_auth_code: transactionResponse.authCode,
-					authorize_net_message: 'Payment successful'
-				}).select();
+				const { error: dbError } = await supabase
+					.from('payments')
+					.insert({
+						user_id: paymentUserId,
+						model_id: modelId,
+						amount: parseFloat(PUBLIC_MODEL_PURCHASE_PRICE),
+						currency: 'USD',
+						status: 'completed',
+						payment_type: 'model',
+						authorize_net_transaction_id: transactionResponse.transId,
+						authorize_net_response_code: transactionResponse.responseCode,
+						authorize_net_auth_code: transactionResponse.authCode,
+						authorize_net_message: 'Payment successful'
+					})
+					.select();
 
 				if (dbError) {
 					console.error('[Payment] Failed to record payment in database:', dbError.message);
@@ -157,7 +164,10 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			);
 		}
 	} catch (error) {
-		console.error('[Payment] Unexpected error:', error instanceof Error ? error.message : 'Unknown error');
+		console.error(
+			'[Payment] Unexpected error:',
+			error instanceof Error ? error.message : 'Unknown error'
+		);
 		const errorMessage = error instanceof Error ? error.message : 'Internal server error';
 		return json(
 			{
