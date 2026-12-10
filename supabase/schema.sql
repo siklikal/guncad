@@ -3,7 +3,7 @@
 -- ============================================================================
 -- This is the complete database schema for GunCAD.
 -- Run this file to set up the database from scratch.
--- Last updated: 2026-02-16
+-- Last updated: 2026-12-09
 -- ============================================================================
 
 -- ============================================================================
@@ -61,12 +61,25 @@ create table if not exists public.downloads (
   model_title text,
   download_type text not null check (download_type in ('purchased', 'free')),
   payment_id uuid references public.payments(id) on delete set null,
-  downloaded_at timestamp with time zone default now()
+  downloaded_at timestamp with time zone default now(),
+  status text not null constraint downloads_status_check check (status in ('started', 'failed', 'blocked')),
+  failure_reason text,
+  is_mock boolean not null default false,
+  country text,
+  region text,
+  geo_check text not null constraint downloads_geo_check_check check (geo_check in ('checked', 'bypassed')),
+  is_vpn boolean,
+  is_proxy boolean,
+  is_tor boolean,
+  is_relay boolean
 );
 
 create index if not exists downloads_user_id_idx on public.downloads(user_id);
 create index if not exists downloads_model_id_idx on public.downloads(model_id);
 create index if not exists downloads_downloaded_at_idx on public.downloads(downloaded_at);
+-- Public download counts: only real, started downloads
+create index if not exists downloads_counted_model_id_idx
+  on public.downloads(model_id) where status = 'started' and not is_mock;
 
 alter table public.downloads enable row level security;
 
@@ -82,6 +95,17 @@ create policy "Service role can manage all downloads"
 
 comment on table public.downloads is 'Tracks user download history and entitlement source';
 comment on column public.downloads.download_type is 'purchased = bought individually, free = free model';
+comment on column public.downloads.payment_id is 'The completed purchase that granted access; null on blocked rows (geo check runs before the purchase check)';
+comment on column public.downloads.status is 'Recorded by /api/lbry-download. started = file source responded and streaming began (the only status counted); failed = fetching the file failed after access was granted; blocked = refused by the geo check';
+comment on column public.downloads.failure_reason is 'Fixed code for failed/blocked rows: geo_blocked, source_unavailable, lbry_error, stream_error, file_missing';
+comment on column public.downloads.is_mock is 'true = development mock download (no LBRY contact); never counted';
+comment on column public.downloads.country is 'Country from the geo check; null when bypassed or unverifiable';
+comment on column public.downloads.region is 'Region/state from the geo check; null when bypassed or unverifiable';
+comment on column public.downloads.geo_check is 'checked = geo check ran; bypassed = BYPASS_GEO_CHECK was enabled';
+comment on column public.downloads.is_vpn is 'Geo check VPN result; null when bypassed or unverifiable. The raw IP address is never stored.';
+comment on column public.downloads.is_proxy is 'Geo check proxy result; null when bypassed or unverifiable';
+comment on column public.downloads.is_tor is 'Geo check Tor result; null when bypassed or unverifiable';
+comment on column public.downloads.is_relay is 'Geo check relay result; null when bypassed or unverifiable';
 
 -- ============================================================================
 -- USER PROFILES TABLE
@@ -281,7 +305,7 @@ comment on column public.project_stats.base_views is 'Cached odysee_views from G
 comment on column public.project_stats.base_likes is 'Cached odysee_likes from GCI API';
 comment on column public.project_stats.our_views is 'Views tracked on our site';
 comment on column public.project_stats.our_likes is 'Likes tracked on our site';
-comment on column public.project_stats.our_downloads is 'Downloads tracked on our site';
+comment on column public.project_stats.our_downloads is 'DEPRECATED: browser-reported download count, no longer written or read. Download counts come from public.downloads (status = started, not is_mock).';
 
 -- ============================================================================
 -- USER LIKES TABLE

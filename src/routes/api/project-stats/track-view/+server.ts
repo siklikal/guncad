@@ -51,8 +51,7 @@ export const POST: RequestHandler = async ({ request }) => {
 				success: true,
 				stats: {
 					views: (updates.base_views ?? existing.base_views ?? 0) + updates.our_views,
-					likes: (updates.base_likes ?? existing.base_likes ?? 0) + (existing.our_likes ?? 0),
-					downloads: existing.our_downloads
+					likes: (updates.base_likes ?? existing.base_likes ?? 0) + (existing.our_likes ?? 0)
 				}
 			});
 		} else {
@@ -73,8 +72,7 @@ export const POST: RequestHandler = async ({ request }) => {
 				success: true,
 				stats: {
 					views: normalizedBaseViews + 1,
-					likes: normalizedBaseLikes,
-					downloads: 0
+					likes: normalizedBaseLikes
 				}
 			});
 		}

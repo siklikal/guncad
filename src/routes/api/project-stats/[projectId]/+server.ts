@@ -44,11 +44,14 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 			.select('*', { count: 'exact', head: true })
 			.eq('model_id', projectId);
 
-		// Get downloads count for this project
+		// Downloads recorded by /api/lbry-download: only real downloads that started.
+		// Failed, blocked and mock rows are not counted.
 		const { count: downloadsCount } = await supabase
 			.from('downloads')
 			.select('*', { count: 'exact', head: true })
-			.eq('model_id', projectId);
+			.eq('model_id', projectId)
+			.eq('status', 'started')
+			.eq('is_mock', false);
 
 		return json({
 			success: true,
@@ -56,7 +59,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 				views: (stats?.base_views || 0) + (stats?.our_views || 0),
 				likes: (stats?.base_likes || 0) + (stats?.our_likes || 0),
 				bookmarks: bookmarksCount || 0,
-				downloads: (stats?.our_downloads || 0) + (downloadsCount || 0)
+				downloads: downloadsCount || 0
 			},
 			isLiked
 		});

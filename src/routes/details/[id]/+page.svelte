@@ -426,18 +426,8 @@
 			document.body.removeChild(a);
 			window.URL.revokeObjectURL(url); // Clean up blob URL
 
-			// Track download in project stats
-			try {
-				await fetch('/api/project-stats/track-download', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ projectId: project.id })
-				});
-				// Refresh stats after download
-				fetchProjectStats();
-			} catch (error) {
-				console.error('Failed to track download:', error);
-			}
+			// The server records the download; refresh the count it reports
+			fetchProjectStats();
 		} catch (error) {
 			downloadError = error instanceof Error ? error.message : 'Failed to download file';
 			console.error('Download error:', error);
