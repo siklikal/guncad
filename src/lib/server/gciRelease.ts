@@ -48,6 +48,18 @@ export function getReleaseLbryUrl(release: GciRelease): string {
 }
 
 /**
+ * GCI lists lbry:// links URL-encoded (e.g. "lbry://Name%23b" for "lbry://Name#b").
+ * LBRY needs the decoded form. Returns '' if the value is not valid percent-encoding.
+ */
+export function decodeLbryUri(uri: string): string {
+	try {
+		return decodeURIComponent(uri);
+	} catch {
+		return '';
+	}
+}
+
+/**
  * Resolve the LBRY URI to download for a model ID, on the server.
  * Uses the GCI release's lbry:// link; falls back to lbry://{modelId} if GCI
  * is unavailable or lists no lbry link (same fallback the pages used before).
@@ -58,7 +70,7 @@ export async function resolveModelLbryUri(
 ): Promise<{ uri: string; releaseName: string | null }> {
 	try {
 		const release = await fetchGciRelease(modelId, serverFetch);
-		const lbryUrl = getReleaseLbryUrl(release);
+		const lbryUrl = decodeLbryUri(getReleaseLbryUrl(release));
 		const releaseName = typeof release?.name === 'string' ? release.name : null;
 		return { uri: lbryUrl || `lbry://${modelId}`, releaseName };
 	} catch (error) {
